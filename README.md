@@ -1,19 +1,19 @@
 # Trackplan
 
-Trackplan is a toolkit for designing model railway layouts with AI agents. Layouts are text files, and a live view renders them in the browser.
+Every year, I set up my model railway in the basement for the kids in the family. Few things spoil the mood as quickly as a promising plan that turns out not to fit halfway through construction. Trackplan is meant to prevent that: it helps to find layouts that are fun to run trains on, and it makes sure that each of them can be built from the available track.
+
+What makes this difficult is the track itself. It comes in prefabricated pieces with fixed lengths and radii, and a layout has to close geometrically, fit on the board and get by with the pieces at hand. Trackplan therefore splits the task: an AI agent decides which piece follows which and writes the layout down as text, while the tools compute all positions and check these constraints. A live view in the browser shows the result:
 
 ![Sputnik layout: three nested circles that form one continuous line, with article numbers and colors by module](images/sputnik.jpg)
 
-*[Sputnik](projects/sputnik/layout.track), one of the included layouts, exported from the view.*
-
-Model railways are built from prefabricated track with fixed lengths and radii. A design has to close geometrically, fit on the board and get by with the pieces at hand. Trackplan divides this work: the agent decides which piece follows which, while positions and constraints are computed instead of estimated.
+*[Sputnik](projects/sputnik/layout.track), one of the included layouts*
 
 > [!NOTE]
 > This tool was built with AI assistance for personal use. It does what it needs to do, but is not meant to be production-grade quality (whatever this may mean).
 
 ## How it works
 
-An **inventory** lists the available track by quantity and manufacturer's article number:
+Everything starts with an **inventory**, which lists the available track by quantity and manufacturer's article number:
 
 ```
 15x 2231           # R2 30°
@@ -21,7 +21,7 @@ An **inventory** lists the available track by quantity and manufacturer's articl
 17x 2200           # 180 mm
 ```
 
-A **layout** declares how these pieces connect. This one is an oval with a siding, a side track that ends at a buffer stop:
+A **layout** then declares how these pieces connect. The following one is an oval with a siding, a side track that ends at a buffer stop:
 
 ```
 ## Oval with one siding on the inside.
@@ -48,47 +48,47 @@ track Siding {
 }
 ```
 
-Apart from the board size, only the starting point has coordinates; all other positions follow from the geometry of the pieces. `W` names the turnout that the siding branches off from. Larger layouts can be split into modules.
+Apart from the board size, only the starting point has coordinates, because all other positions follow from the geometry of the pieces. The name `W` identifies the turnout where the siding branches off. Larger layouts can be split into modules.
 
-The **check** validates a layout against geometry, board and inventory. It reports gaps, tracks that are too close together and missing pieces. With the tighter curve 2221, for example, the oval would exceed the inventory:
+Whether a layout can be built is decided by the **check**. It validates geometry, board size and inventory, and it reports gaps, tracks that are too close together and missing pieces. If the oval used the tighter curve 2221, for example, it would need more of them than the inventory contains:
 
 ```
 error: Inventory lacks 4 x 2221 (Curve R1 30°): 12 needed, 8 available
 ```
 
-Agents use these messages to correct their own work. Further commands answer questions about siding lengths, free space or spare parts.
+The agent uses these messages to correct its own work. When it needs to know more, such as the length of a siding, the free space behind it or the spare parts, further commands provide the answer.
 
-The **view** renders the layout in the browser and updates on every change. It is read-only, because the text files are the single source of truth.
+While the agent edits the files, the **view** renders the current state in the browser. It is read-only, because the text files are the single source of truth.
 
 ## Get started
 
-Trackplan needs [mise](https://mise.jdx.dev), which provides Python and runs the tasks. There are no other dependencies.
+The only dependency is [mise](https://mise.jdx.dev), which provides Python and runs the tasks:
 
 ```bash
 mise install
 mise run view
 ```
 
-This opens the view with the [layouts in this repository](#layouts-in-this-repository).
+The view then opens with the [layouts in this repository](#layouts-in-this-repository).
 
 ## Design your own layout
 
-The included inventory describes the author's collection. To work with your own:
+The included inventory describes the collection behind the K Track layouts in this repository. To design layouts for your own track:
 
 1. Replace the contents of [k-track.inventory](inventories/k-track.inventory) with your pieces.
 2. Clear the `projects/` folder.
 3. Start your agent in the repository and describe the layout. [AGENTS.md](AGENTS.md) contains its instructions.
 4. Run `mise run view` once the first layout exists.
 
-A prompt should name the board size and the features you want:
+The description works best if it names the board size and the features you want, for example:
 
-> Create a layout for a board of 2000 x 1000 mm with two ovals and two sidings. Use only the pieces in my inventory.
+> Create a layout for a board of 2000 x 1000 mm with two ovals and two sidings. Use only the pieces in the inventory.
 
-The track catalog covers Märklin C Track and part of K Track, both in H0. Other pieces and systems can be [added as TOML](FORMAT.md#track-systems).
+The track catalog covers Märklin C Track and part of K Track, both in H0. If you use other pieces or systems, you can [add them as TOML](FORMAT.md#track-systems).
 
 ## Review a layout
 
-The sidebar of the view has four sections:
+Next to the drawing, the view has a sidebar with four sections:
 
 | Section | Content |
 |---|---|
@@ -97,11 +97,11 @@ The sidebar of the view has four sections:
 | Parts list | Required pieces compared with the inventory |
 | Remaining stock | Pieces the layout does not use |
 
-The "View" menu configures the drawing. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. "Save" exports the drawing as a JPEG in print quality.
+The drawing itself is configured in the "View" menu. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. To take the drawing to the board, "Save" exports it as a JPEG in print quality.
 
 ## Layouts in this repository
 
-[Schienenbus](projects/schienenbus/layout.track) is a small C Track example and the easiest file to start reading. The other nine use K Track and can each be built from the included inventory.
+If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other nine use K Track and can each be built from the included inventory.
 
 | Layout | Idea |
 |---|---|
