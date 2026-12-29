@@ -35,7 +35,7 @@ track Außenkreis {
 ## East half of the middle circle.
 track MittelkreisOst {
   from Süd.middle_out
-  2200, 2202, 2206, 2208, 2207, 2208, 2207
+  2290, 2202, 2206, 2208, 2207, 2208, 2207    # Feeder track, short way to every part of the layout
   3x 2231 left
   2293, 2207
   3x 2231 left
@@ -50,7 +50,7 @@ track Innenkreis {
   2201
   3x 2231 left
   3x 2221 left
-  2x 2209, 2290, 2206
+  2x 2209, 2200, 2206
   2232 left                    # With 2234 as long as one 30° curve
   2234 left
   2x 2221 left

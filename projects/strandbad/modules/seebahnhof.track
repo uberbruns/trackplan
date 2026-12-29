@@ -26,7 +26,7 @@ module Seebahnhof {
   ## Track of the inner line around the lake.
   track Gleis2 {
     from W3.entry
-    2x 2200, 2290, 2206
+    3x 2200, 2206
   }
 
   ## Locomotive siding, follows the main line around the west curve.

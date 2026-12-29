@@ -15,7 +15,7 @@ import "modules/gueterbahnhof.track"
 track Außenstrecke {
   start (637.4, 61.7)
   C1: 2262                     ## Crossover, outer track
-  2x 2209, 3x 2200, 2290
+  2x 2209, 4x 2200
   3x 2241 left
   2206
   3x 2241 left
@@ -47,7 +47,7 @@ track Gleiswechsel {
 ## Inner oval, south side.
 track InnenSüd {
   from C2.entry
-  3x 2200, 2x 2207
+  2x 2200, 2290, 2x 2207    # Feeder track, short way to every part of the layout
   Y1: 2266 through>entry       ## Direct access to the yard
 }
 

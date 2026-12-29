@@ -45,7 +45,7 @@ track Entlastungsgleis {
 ## Second route from station track 2 to the west, clockwise from the station.
 track Weststrecke {
   from Bahnhof.west_line
-  2200, 2208, 2206
+  2290, 2208, 2206    # Feeder track, short way to every part of the layout
 }
 
 place Westbogen = Abzweigbogen.entry at Weststrecke.end

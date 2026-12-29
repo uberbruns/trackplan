@@ -11,7 +11,7 @@ import "modules/fabrik.track"
 import "modules/abzweigbogen.track"
 
 track Süd {
-  start (588.5, 38.6)
+  start (588.9, 38.6)
   S1: 2262                     ## South end of the reversing line
   2209, 2x 2200, 3x 2206
 }
@@ -28,10 +28,11 @@ track Ostbogen {
 track Nord {
   from Ostbogen.end
   E1: 22716 through>entry      ## North end of the east line
-  2208, 2207, 2204
+  2203
   N1: 2262                     ## North end of the reversing line
-  2202, 2290, 2203, 2206, 2203, 2206, 2204
+  2206, 2200, 2x 2207
   W1: 2266 through>entry       ## The west link leaves here
+  2206
 }
 
 track Westbogen {
@@ -45,20 +46,23 @@ track Westbogen {
 ## Turns counterclockwise trains to clockwise running.
 track Wendegleis {
   from S1.diverging
+  X: 2260 b1>b2                ## Double slip, joins the line from the lower factory
+  2202, 2208
   2x 2231 left
-  2200
+  2203
   C1: 22715                    ## The west link joins here
-  2207
+  2202, 2200
   2x 2231 right
-  2202, 2203
+  2208
   to N1.diverging
 }
 
 ## Link from the north side to the reversing line.
 track Westverbindung {
   from W1.diverging
+  2293
   2x 2231 right
-  2200
+  2209
   to C1.diverging
 }
 
@@ -72,7 +76,7 @@ place Fabrikbogen = Abzweigbogen.entry at Oststrecke.end
 
 track Ostrückführung {
   from Fabrikbogen.main
-  2200, 2208, 2200
+  2200, 2208, 2290    # Feeder track, short way to every part of the layout
   2x 2231 right
   2x 2234 right
   to UntereFabrik.inner
@@ -84,7 +88,24 @@ track ObereFabrik {
   2x 2201, 2200, 2202
   2221 right
   2x 2231 right
-  2x 2207, 2208, 2x 2207
+  3x 2207
+  7391                         ## Buffer stop
+}
+
+## Way out of the lower factory to the west: trains from the east line reach the
+## main line without backing up.
+track Ausfahrt {
+  from UntereFabrik.west
+  2200, 2203, 2x 2200, 2204, 2200
+  to X.a2
+}
+
+## Siding inside the west curve.
+track Westgleis {
+  from X.a1
+  2207
+  3x 2231 right
+  2x 2200, 2206
   7391                         ## Buffer stop
 }
 

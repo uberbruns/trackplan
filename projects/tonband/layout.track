@@ -22,7 +22,7 @@ place EinfahrtNord = Einfahrt.outer_in at AußenringOst.end
 
 track AußenringOst {
   from EinfahrtSüd.outer_out
-  2200, 3x 2206
+  2290, 3x 2206    # Feeder track, short way to every part of the layout
   H: 22715 through>entry       ## East end of the passing loop
   3x 2241 left
   2201, 2203
@@ -32,7 +32,7 @@ track AußenringOst {
 
 track AußenringWest {
   from EinfahrtNord.outer_out
-  2200, 2290, 2206, 2203, 3x 2207
+  2x 2200, 2206, 2203, 3x 2207
   3x 2241 left
   2201, 2203
   3x 2241 left

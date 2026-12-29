@@ -32,7 +32,7 @@ track Diagonale {
 
 track AußenSüd {
   from Süd.outer_out
-  5x 2200, 2290
+  6x 2200
   C1: 2266 through>entry       ## Crossover, outer track
 }
 
@@ -64,7 +64,7 @@ track Gleiswechsel {
 
 track InnenSüd {
   from Süd.inner_out
-  2200, 2208, 2200, 2206, 2208, 2206
+  2290, 2208, 2200, 2206, 2208, 2206    # Feeder track, short way to every part of the layout
   to C2.entry
 }
 
