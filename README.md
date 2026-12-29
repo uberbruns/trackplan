@@ -1,79 +1,118 @@
 # Trackplan
 
-Trackplan describes model railway layouts as text and draws them live in the browser.
+Trackplan is a toolkit for designing model railway layouts with AI agents. Layouts are text files, and a live view renders them in the browser.
 
-AI agents create the track plans. The provided libraries support them: track piece catalogs and commands that check and analyze a layout. You review the result in the browser. The views are configurable and optimized for reading them while building the track.
-
-The browser only shows the plan. Changes are made in the `.track` files and appear immediately.
+Model railways are built from prefabricated track with fixed lengths and radii. A design has to close geometrically, fit on the board and get by with the pieces at hand. Trackplan divides this work: the agent decides which piece follows which, while positions and constraints are computed instead of estimated.
 
 > [!NOTE]
 > This tool was built with AI assistance for personal use. It does what it needs to do, but is not meant to be production-grade quality (whatever this may mean).
 
+## How it works
+
+An **inventory** lists the available track by quantity and manufacturer's article number:
+
+```
+15x 2231           # R2 30°
+2x 2262            # left
+17x 2200           # 180 mm
+```
+
+A **layout** declares how these pieces connect. This one is an oval with a siding, a side track that ends at a buffer stop:
+
+```
+## Oval with one siding on the inside.
+layout "Small Oval" {
+  system "maerklin-k"
+  board 1500 x 1000
+}
+
+track Oval {
+  start (500, 75)
+  W: 2262                 ## Access to the siding
+  2x 2200
+  6x 2231 left
+  2206, 2x 2200
+  6x 2231 left
+  to Oval.start
+}
+
+track Siding {
+  from W.diverging
+  2232 right
+  2206
+  7391                    ## Buffer stop
+}
+```
+
+Apart from the board size, only the starting point has coordinates; all other positions follow from the geometry of the pieces. `W` names the turnout that the siding branches off from. Larger layouts can be split into modules.
+
+The **check** validates a layout against geometry, board and inventory. It reports gaps, tracks that are too close together and missing pieces. With the tighter curve 2221, for example, the oval would exceed the inventory:
+
+```
+error: Inventory lacks 4 x 2221 (Curve R1 30°): 12 needed, 8 available
+```
+
+Agents use these messages to correct their own work. Further commands answer questions about siding lengths, free space or spare parts.
+
+The **view** renders the layout in the browser and updates on every change. It is read-only, because the text files are the single source of truth.
+
 ## Get started
 
-[mise](https://mise.jdx.dev) installs Python and runs the tasks. No further packages are needed.
+Trackplan needs [mise](https://mise.jdx.dev), which provides Python and runs the tasks. There are no other dependencies.
 
 ```bash
 mise install
 mise run view
 ```
 
-The second command opens <http://127.0.0.1:8765/> with all layouts in `projects/`.
+This opens the view with the [layouts in this repository](#layouts-in-this-repository).
 
-## Use it with your own track
+## Design your own layout
 
-The supplied inventory and layouts describe one particular collection. Adapt the project in five steps:
+The included inventory describes the author's collection. To work with your own:
 
-1. Clone the repository and run `mise install`.
-2. Replace [k-track.inventory](inventories/k-track.inventory) with a list of your own pieces. Create one file per track system. [FORMAT.md](FORMAT.md#inventories) describes the format.
-3. Delete the folders in `projects/`.
-4. Let your agent create new layouts from your inventory. [AGENTS.md](AGENTS.md) contains its instructions.
-5. Run `mise run view` and review the result. The view needs at least one layout in `projects/`.
+1. Replace the contents of [k-track.inventory](inventories/k-track.inventory) with your pieces.
+2. Clear the `projects/` folder.
+3. Start your agent in the repository and describe the layout. [AGENTS.md](AGENTS.md) contains its instructions.
+4. Run `mise run view` once the first layout exists.
 
-Tell the agent the size of your board and what the layout should offer, for example:
+A prompt should name the board size and the features you want:
 
 > Create a layout for a board of 2000 x 1000 mm with two ovals and two sidings. Use only the pieces in my inventory.
 
-Märklin C Track and part of K Track are included, both in H0. Other pieces can be added to a [track system file](FORMAT.md#track-systems).
+The track catalog covers Märklin C Track and part of K Track, both in H0. Other pieces and systems can be [added as TOML](FORMAT.md#track-systems).
 
 ## Review a layout
 
-The page shows the drawing and a sidebar. The "Layout" menu switches between layouts.
+The sidebar of the view has four sections:
 
-The "View" menu configures the drawing. The browser remembers the settings:
+| Section | Content |
+|---|---|
+| Messages | Errors and warnings from the check |
+| Structure | Modules, tracks and pieces, which can be hidden individually |
+| Parts list | Required pieces compared with the inventory |
+| Remaining stock | Pieces the layout does not use |
 
-- "Color" colors the track by track type, radius or module.
-- "Articles" shows the article number beside every track piece.
-- "Names", "Joints" and "Legend" show or hide these elements.
-- "Dimensions" and "Directions" show the board size and the cardinal directions.
-- "Turn 180°" shows the board from the opposite side.
+The "View" menu configures the drawing. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. "Save" exports the drawing as a JPEG in print quality.
 
-The sidebar contains four sections:
+## Layouts in this repository
 
-- "Messages" lists errors and warnings, such as overlapping tracks or missing parts.
-- "Structure" lists modules, tracks and track pieces. Each entry can be hidden in the drawing.
-- "Parts list" compares the needed pieces with your inventory.
-- "Remaining stock" lists the pieces that the layout does not use.
+[Schienenbus](projects/schienenbus/layout.track) is a small C Track example and the easiest file to start reading. The other nine use K Track and can each be built from the included inventory.
 
-"Save" downloads the layout as a JPEG for a sheet of 30 x 20 cm at 300 dpi. The image uses the current view settings.
-
-## Supplied layouts
-
-[Schienenbus](projects/schienenbus/layout.track) is a small C Track example with modules and its own inventory.
-
-The other layouts use K Track on a board of 2600 x 1400 mm. Each one has three sidings and can be built on its own from the supplied inventory:
-
-- [Schmugglerhafen](projects/schmugglerhafen/layout.track)
-- [Strandbad](projects/strandbad/layout.track)
-- [Schokoladenfabrik](projects/schokoladenfabrik/layout.track)
-- [Stahlwerk](projects/stahlwerk/layout.track)
-- [Doppelagent](projects/doppelagent/layout.track)
-- [Sputnik](projects/sputnik/layout.track): A train passes all circles without a turnout being thrown.
-- [Rollschuhdisco](projects/rollschuhdisco/layout.track)
-- [Kassette](projects/kassette/layout.track)
-- [Tonband](projects/tonband/layout.track)
+| Layout | Idea |
+|---|---|
+| [Schienenbus](projects/schienenbus/layout.track) | Single-track oval with a station and a factory |
+| [Schmugglerhafen](projects/schmugglerhafen/layout.track) | Two ovals with a station and a harbour line |
+| [Strandbad](projects/strandbad/layout.track) | Oval with a station and a second line around a lake |
+| [Stahlwerk](projects/stahlwerk/layout.track) | Double-track main line around a freight yard |
+| [Schokoladenfabrik](projects/schokoladenfabrik/layout.track) | Oval with two factories and a line that reverses the direction of travel |
+| [Doppelagent](projects/doppelagent/layout.track) | Two ovals with a diagonal that reverses the direction of travel |
+| [Sputnik](projects/sputnik/layout.track) | Three nested circles that form one continuous line |
+| [Rollschuhdisco](projects/rollschuhdisco/layout.track) | Lying figure 8 inside an oval |
+| [Kassette](projects/kassette/layout.track) | Two rings side by side with a third one around both |
+| [Tonband](projects/tonband/layout.track) | Variant of Kassette with a passing loop |
 
 ## Documentation
 
-- [FORMAT.md](FORMAT.md) describes layouts, inventories and track systems.
-- [AGENTS.md](AGENTS.md) contains the workflow, the commands and the code structure.
+- [FORMAT.md](FORMAT.md) specifies layouts, inventories and track catalogs.
+- [AGENTS.md](AGENTS.md) covers the agent workflow, all commands and the code structure.
