@@ -1,0 +1,80 @@
+## Oval with a through station and a second line around the lake.
+## Three sidings, all with a buffer stop.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Strandbad" {
+  description "K Track: R3 oval, station on one ladder, inner line around the lake, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/seebahnhof.track"
+import "modules/abzweigbogen.track"
+
+place Bahnhof = Seebahnhof at (589.7, 68.1)
+
+## Main line, counterclockwise from the station.
+track Hauptstrecke {
+  from Bahnhof.east
+  3x 2241 left
+  2207
+  3x 2241 left
+  2209, 2206, 2207
+  N1: 22716 through>entry      ## The relief line joins here
+  2206, 2201, 2206
+  B1: 22715                    ## The west line leaves here
+  3x 2241 left
+  2207
+  3x 2241 left
+  to Bahnhof.west
+}
+
+## Second route from station track 2 to the north side.
+## Lets a train leave the station while the main line is occupied.
+track Entlastungsgleis {
+  from Bahnhof.relief
+  3x 2231 left
+  2207
+  3x 2231 left
+  Q1: 2266 through>entry       ## Access to the quay siding
+  2202
+  2274 right                   # Matching curve of N1, parallel to the main line until here
+  2203
+  to N1.diverging
+}
+
+## Second route from station track 2 to the west, clockwise from the station.
+track Weststrecke {
+  from Bahnhof.west_line
+  2200, 2208, 2206
+}
+
+place Westbogen = Abzweigbogen.entry at Weststrecke.end
+
+track Westrückführung {
+  from Westbogen.main
+  2208, 2207
+  2x 2231 right
+  2203
+  2x 2234 right
+  to B1.diverging
+}
+
+## Siding along the west and north shore, entered from the station.
+track Bootshausgleis {
+  from Westbogen.branch
+  3x 2221 right
+  6x 2200, 2x 2207
+  7391                         ## Buffer stop
+}
+
+## Siding on the east shore, entered from the north end of the relief line.
+track Kaigleis {
+  from Q1.diverging
+  3x 2221 right
+  2231 right
+  2x 2200
+  7391                         ## Buffer stop
+}
+
+note "Strandbad" at (1300, 197)
+note "See" at (1150, 750)

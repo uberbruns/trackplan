@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Show the closest tracks and the distance to the board edges"
+#USAGE arg "<path>" help="Layout or module file, or a folder for all its layouts" default="projects"
+#USAGE flag "--below <mm>" help="List spacings up to this value"
+set -euo pipefail
+
+exec python -m trackplan clearance "${usage_path?}" ${usage_below:+--below "$usage_below"}

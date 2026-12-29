@@ -1,0 +1,34 @@
+## Through station from west (left) to east (right), 1473 mm long.
+## Track 1 is at the bottom, track spacing 77.5 mm.
+module Durchgangsbahnhof {
+
+  ## Track 1: through track for trains that do not stop.
+  track Gleis1 {
+    T1: 24611                  ## West entry turnout
+    2x 24172
+    4x 24188
+    T2: 24612 through>entry    ## East entry turnout
+  }
+
+  ## Track 2: passing track with platform.
+  track Gleis2 {
+    from T1.diverging
+    24224 right                # Reverse curve, parallel to track 1 from here
+    T3: 24611                  ## Access to the loading track
+    3x 24188
+    24224 right
+    to T2.diverging
+  }
+
+  ## Track 3: loading track, ends at a bumper.
+  track Gleis3 {
+    from T3.diverging
+    24224 right
+    24997                      ## Uncoupler in front of the loading ramp
+    24188
+    24977
+  }
+
+  port west = T1.entry
+  port east = T2.entry
+}

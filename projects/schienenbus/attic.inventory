@@ -1,0 +1,24 @@
+# Parts in the attic. Entries of the same article add up across groups.
+inventory "Attic" {
+  description "Boxes on the left shelf"
+  system "maerklin-c"
+}
+
+# Red box
+group Curves {
+  12x 24230
+  6x 24224
+}
+
+group Straights {
+  12x 24188, 6x 24172
+  4x 24094                     # two of these replace one 24188
+  2x 24997                     # uncouplers
+}
+
+group Turnouts {
+  3x 24611
+  2x 24612
+}
+
+3x 24977

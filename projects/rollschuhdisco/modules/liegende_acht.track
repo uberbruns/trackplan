@@ -1,0 +1,51 @@
+## Lying figure 8. The two lobes cross in the middle on a double slip that
+## stays set to straight ahead. A train drives both lobes in turn, the west
+## lobe in one direction of rotation and the east lobe in the other.
+## The north link leaves at the top of the west lobe, the west link at its
+## bottom, the south link at the east lobe.
+module LiegendeAcht {
+
+  track Kreuzung {
+    X: 2260                    ## Used as a crossing
+  }
+
+  ## Counterclockwise.
+  track Westschleife {
+    from X.a1
+    2x 2221 right
+    2204, 2208
+    2221 left, 2231 left
+    2204
+    N: 2266 diverging>entry    ## North link, straight on
+    5x 2231 left
+    W: 2262 entry>diverging    ## West link, straight on
+    2234 left
+    2209
+    2231 left
+    2202
+    2221 right
+    to X.b1
+  }
+
+  ## Counterclockwise.
+  track Ostschleife {
+    from X.a2
+    C: 2269                    ## Access to the siding inside the lobe
+    2221 right
+    2203
+    2221 left, 2231 left
+    S: 2266 diverging>entry    ## South link, straight on
+    5x 2231 left
+    2232 left, 2234 left       # Together the same as one more 2231
+    2201, 2293
+    2231 left
+    2202, 2203, 2293
+    2221 right
+    to X.b2
+  }
+
+  port north = N.through
+  port south = S.through
+  port west = W.through
+  port siding = C.outer
+}

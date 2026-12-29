@@ -1,0 +1,63 @@
+# Märklin H0 K Track, dimensions in mm and degrees.
+#
+# Lengths, radii, angles: product pages on maerklin.de (retrieved 2026-12-28).
+# Contains the articles of inventories/k-track.inventory and closely related
+# ones, not the complete range.
+# "offset" of curved turnouts: straight part of the outer branch before its
+# curve, derived from the stated parallel spacing of 64.6.
+# "function" marks pieces that plain track cannot replace.
+# "clip_on" bumpers sit on the rails of the last piece and add no track.
+
+name = "Märklin K Track (H0)"
+gauge = 16.5
+roadbed_width = 30.0   # K Track has no roadbed; approximate sleeper width
+min_spacing = 57.0     # smallest parallel spacing, between track centers: 22715/22716 with 2274
+
+# Colors for the "radius" view
+[groups]
+straight = { name = "Straight", color = "#2f7fc1" }
+r1 = { name = "R1 360 mm", color = "#d6247f" }
+r2 = { name = "R2 424.6 mm", color = "#1c9950" }
+r3 = { name = "R3 553.9 mm", color = "#d99a00" }
+wide = { name = "R 902.4 mm", color = "#4b5563" }
+
+[articles]
+# Straights
+2200 = { kind = "straight", group = "straight", length = 180.0, name = "Straight 180 mm" }
+2201 = { kind = "straight", group = "straight", length = 90.0, name = "Straight 90 mm" }
+2202 = { kind = "straight", group = "straight", length = 45.0, name = "Straight 45 mm" }
+2203 = { kind = "straight", group = "straight", length = 30.0, name = "Straight 30 mm" }
+2204 = { kind = "straight", group = "straight", length = 22.5, name = "Straight 22.5 mm" }
+2206 = { kind = "straight", group = "straight", length = 168.9, name = "Straight 168.9 mm" }
+2207 = { kind = "straight", group = "straight", length = 156.0, name = "Straight 156 mm" }
+2208 = { kind = "straight", group = "straight", length = 35.1, name = "Straight 35.1 mm" }
+2209 = { kind = "straight", group = "straight", length = 217.9, name = "Straight 217.9 mm" }
+2290 = { kind = "straight", group = "straight", length = 180.0, function = "feeder", name = "Feeder track 180 mm" }
+2293 = { kind = "straight", group = "straight", length = 41.3, name = "Straight 41.3 mm" }
+
+# Curves; 2274 is 14° 26'
+2221 = { kind = "curve", group = "r1", radius = 360.0, angle = 30.0, name = "Curve R1 30°" }
+2231 = { kind = "curve", group = "r2", radius = 424.6, angle = 30.0, name = "Curve R2 30°" }
+2232 = { kind = "curve", group = "r2", radius = 424.6, angle = 22.5, name = "Curve R2 22.5°" }
+2234 = { kind = "curve", group = "r2", radius = 424.6, angle = 7.5, name = "Curve R2 7.5°" }
+2235 = { kind = "curve", group = "r2", radius = 424.6, angle = 3.75, name = "Curve R2 3.75°" }
+2241 = { kind = "curve", group = "r3", radius = 553.9, angle = 30.0, name = "Curve R3 30°" }
+2274 = { kind = "curve", group = "wide", radius = 902.4, angle = 14.4333, name = "Curve R 902.4 mm 14.43°" }
+
+# Turnouts
+2262 = { kind = "turnout", group = "r2", length = 168.9, radius = 424.6, angle = 22.5, direction = "left", name = "Turnout, left" }
+2263 = { kind = "turnout", group = "r2", length = 168.9, radius = 424.6, angle = 22.5, direction = "right", name = "Turnout, right" }
+2265 = { kind = "turnout", group = "r2", length = 168.9, radius = 424.6, angle = 22.5, direction = "left", name = "Turnout, left, manual" }
+2266 = { kind = "turnout", group = "r2", length = 168.9, radius = 424.6, angle = 22.5, direction = "right", name = "Turnout, right, manual" }
+22715 = { kind = "turnout", group = "wide", length = 225.0, radius = 902.4, angle = 14.4333, direction = "left", name = "Wide-radius turnout, left" }
+22716 = { kind = "turnout", group = "wide", length = 225.0, radius = 902.4, angle = 14.4333, direction = "right", name = "Wide-radius turnout, right" }
+2268 = { kind = "curved_turnout", group = "r1", radius = 360.0, angle = 30.0, offset = 64.6, direction = "left", name = "Curved turnout, left" }
+2269 = { kind = "curved_turnout", group = "r1", radius = 360.0, angle = 30.0, offset = 64.6, direction = "right", name = "Curved turnout, right" }
+
+# Crossings and double slips
+2257 = { kind = "crossing", group = "straight", length = 225.0, angle = 14.4333, name = "Wide-radius crossing" }
+2260 = { kind = "double_slip", group = "straight", length = 168.9, angle = 22.5, name = "Double slip" }
+
+# Buffer stops
+7389 = { kind = "bumper", group = "straight", length = 38.0, clip_on = true, name = "Clip-on buffer stop with signal" }
+7391 = { kind = "bumper", group = "straight", length = 38.0, clip_on = true, name = "Clip-on buffer stop" }

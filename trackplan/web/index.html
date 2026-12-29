@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track plan</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1 id="title">Track plan</h1>
+      <p id="description"></p>
+    </div>
+    <div class="toolbar">
+      <label>Layout
+        <select id="layout" disabled></select>
+      </label>
+      <button id="view-toggle" type="button" popovertarget="view-options">View</button>
+      <div id="view-options" popover>
+        <label>Color
+          <select id="color">
+            <option value="ballast">Ballast</option>
+            <option value="type">Track type</option>
+            <option value="radius">Radius</option>
+            <option value="module">Module</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="show-legend" checked> Legend</label>
+        <label><input type="checkbox" id="articles"> Articles</label>
+        <label><input type="checkbox" id="names" checked> Names</label>
+        <label><input type="checkbox" id="joints" checked> Joints</label>
+        <label title="Width and height at the edges of the board"><input type="checkbox" id="dimensions" checked> Dimensions</label>
+        <label title="Cardinal directions around the board"><input type="checkbox" id="directions" checked> Directions</label>
+        <label title="Show the board from the opposite side"><input type="checkbox" id="turned"> Turn 180°</label>
+      </div>
+      <button id="fit" type="button" title="Show the whole plan" disabled>Fit</button>
+      <button id="save" type="button" title="Save the whole plan as JPEG, 30 × 20 cm at 300 dpi" disabled>Save</button>
+      <span id="live" role="status">Connecting …</span>
+      <button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true">Sidebar</button>
+    </div>
+  </header>
+  <main>
+    <div id="stage">
+      <svg id="plan" role="img" aria-label="Track plan"></svg>
+      <div id="legend" hidden></div>
+      <div id="scale" aria-hidden="true"><i></i><span></span></div>
+      <div id="board-size"></div>
+      <div id="tooltip" hidden></div>
+    </div>
+    <aside id="sidebar">
+      <section>
+        <h2>Messages <span id="messages-count"></span></h2>
+        <ul id="messages"></ul>
+      </section>
+      <section>
+        <div class="heading">
+          <h2>Structure <span id="size" title="Track including roadbed"></span></h2>
+          <button id="show-all" type="button" title="Show all hidden entries in the drawing" disabled>Show all</button>
+        </div>
+        <ul id="structure"></ul>
+      </section>
+      <section>
+        <h2>Parts list <span id="parts-count"></span></h2>
+        <p id="inventory" hidden></p>
+        <table id="parts"><tbody></tbody></table>
+      </section>
+      <section>
+        <h2>Remaining stock <span id="stock-count"></span></h2>
+        <p id="stock-source"></p>
+        <table id="stock"><tbody></tbody></table>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+## Three nested circles that form a single closed line. A train drives all of
+## them one after the other and returns to its start. No turnout has to be
+## thrown on the way, in either direction.
+## Order: outer, middle, inner, middle, outer circle. The line
+## crosses itself on two double slips that stay set to straight ahead.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Sputnik" {
+  description "K Track: three nested circles as one continuous line, two crossings, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/aeussere_kreuzung.track"
+import "modules/innere_kreuzung.track"
+
+place Süd = ÄußereKreuzung at (838.8, 220.3)
+
+# --- The line, counterclockwise, starting on the outer circle ---
+
+## East half of the outer circle, north side and west half.
+track Außenkreis {
+  from Süd.outer_out
+  2200, 2208, 2200, 2208, 2200
+  3x 2241 left
+  2202, 2208, 2203
+  3x 2241 left
+  2x 2200, 2208, 2200, 2x 2206, 2208, 2x 2207
+  3x 2241 left
+  2202
+  3x 2241 left
+  2206, 2207
+  to Süd.outer_in
+}
+
+## East half of the middle circle.
+track MittelkreisOst {
+  from Süd.middle_out
+  2200, 2202, 2206, 2208, 2207, 2208, 2207
+  3x 2231 left
+  2293, 2207
+  3x 2231 left
+  2x 2200
+}
+
+place Nord = InnereKreuzung.middle_in at MittelkreisOst.end
+
+## The complete inner circle.
+track Innenkreis {
+  from Nord.inner_out
+  2201
+  3x 2231 left
+  3x 2221 left
+  2x 2209, 2290, 2206
+  2232 left                    # With 2234 as long as one 30° curve
+  2234 left
+  2x 2221 left
+  2201, 2203
+  3x 2221 left
+  2x 2206
+  to Nord.inner_in
+}
+
+## West half of the middle circle.
+track MittelkreisWest {
+  from Nord.middle_out
+  2293, 2206, 2x 2204, 2206, 2204
+  3x 2231 left
+  2202, 2204
+  3x 2231 left
+  2203
+  to Süd.middle_in
+}
+
+# --- Sidings, only reachable by throwing a turnout ---
+
+## Siding on the south side, between the middle and the inner circle.
+track StumpfgleisSüd {
+  from Süd.siding
+  2206, 2208, 2207, 2208, 2207, 2208, 2207, 2208, 2207
+  7391                         ## Buffer stop
+}
+
+## Siding on the north side, between the outer and the middle circle.
+track StumpfgleisNord {
+  from Nord.middle_siding
+  2x 2200, 2204, 3x 2200
+  7391                         ## Buffer stop
+}
+
+## Siding inside the inner circle, entered clockwise.
+track StumpfgleisInnen {
+  from Nord.inner_siding
+  3x 2200
+  7391                         ## Buffer stop
+}
+
+note "Sputnik" at (1300, 700)

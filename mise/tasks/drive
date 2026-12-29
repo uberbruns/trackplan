@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Follow a train without throwing a turnout on the way"
+#USAGE arg "<file>" help="Layout or module file"
+#USAGE arg "[track]" help="Track to start on, default: the first one in the plan"
+#USAGE flag "--backwards" help="Start against the direction the track is written"
+set -euo pipefail
+
+exec python -m trackplan drive "${usage_file?}" ${usage_track:+"$usage_track"} ${usage_backwards:+--backwards}

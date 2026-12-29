@@ -1,0 +1,18 @@
+## Swaps the middle and the inner circle. Both cross on the double slip,
+## which stays set to straight ahead.
+module InnereKreuzung {
+
+  ## From the middle to the inner circle.
+  track Diagonale {
+    W1: 2262 entry>diverging   ## Stays set to diverging, straight on is a siding
+    X: 2260 b1>b2              ## Used as a crossing
+    W2: 2262 diverging>entry   ## Stays set to diverging, passed from behind
+  }
+
+  port middle_in = W1.entry
+  port inner_out = W2.entry
+  port inner_in = X.a1
+  port middle_out = X.a2
+  port middle_siding = W1.through
+  port inner_siding = W2.through
+}

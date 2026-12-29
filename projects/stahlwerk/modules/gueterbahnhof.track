@@ -1,0 +1,28 @@
+## Freight yard with two tracks, entered from the east.
+module Güterbahnhof {
+
+  ## Lead and first yard track.
+  track Gleis1 {
+    2x 2207
+    F1: 2260 b1>b2             ## Joins the lead and the link to the main line
+    2208, 2204, 2200, 2293, 2200, 2x 2208
+    2x 2235 right
+    2x 2231 right
+    2232 right
+    2x 2200
+    7391                       ## Buffer stop
+  }
+
+  track Gleis2 {
+    from F1.a2
+    2232 left
+    2x 2208, 2206, 2x 2208
+    2221 right
+    2x 2231 right
+    2206, 2207
+    7391                       ## Buffer stop
+  }
+
+  port lead = Gleis1.start
+  port link = F1.a1
+}

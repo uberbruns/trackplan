@@ -1,0 +1,72 @@
+# Märklin H0 C Track, dimensions in mm and degrees.
+#
+# Lengths, radii, angles: product pages on maerklin.de (retrieved 2026-12-28)
+# and the "Track Geometry" drawing in the C Track manual.
+# "offset" of curved turnouts: straight part of the outer branch before its
+# curve, derived from the stated parallel spacing (77.5 and 64.3).
+# Bumpers: 77.5 mm of track; the 5 mm overhang is not included.
+# "function" marks pieces that plain track cannot replace.
+
+name = "Märklin C Track (H0)"
+gauge = 16.5
+roadbed_width = 40.0   # drawn width, approximate
+min_spacing = 64.3     # smallest parallel spacing of the system, between track centers
+
+# Colors for the "radius" view, based on Märklin's color coding
+[groups]
+straight = { name = "Straight", color = "#2f7fc1" }
+r1 = { name = "R1 360 mm", color = "#d6247f" }
+r2 = { name = "R2 437.5 mm", color = "#1c9950" }
+r3 = { name = "R3 515 mm", color = "#d99a00" }
+r4 = { name = "R4 579.3 mm", color = "#7d5ba6" }
+r5 = { name = "R5 643.6 mm", color = "#8b9199" }
+r9 = { name = "R9 1114.6 mm", color = "#4b5563" }
+
+[articles]
+# Straights
+24064 = { kind = "straight", group = "straight", length = 64.3, name = "Straight 64.3 mm" }
+24071 = { kind = "straight", group = "straight", length = 70.8, name = "Straight 70.8 mm" }
+24077 = { kind = "straight", group = "straight", length = 77.5, name = "Straight 77.5 mm" }
+24094 = { kind = "straight", group = "straight", length = 94.2, name = "Straight 94.2 mm" }
+24172 = { kind = "straight", group = "straight", length = 171.7, name = "Straight 171.7 mm" }
+24188 = { kind = "straight", group = "straight", length = 188.3, name = "Straight 188.3 mm" }
+24229 = { kind = "straight", group = "straight", length = 229.3, name = "Straight 229.3 mm" }
+24236 = { kind = "straight", group = "straight", length = 236.1, name = "Straight 236.1 mm" }
+24360 = { kind = "straight", group = "straight", length = 360.0, name = "Straight 360 mm" }
+24997 = { kind = "straight", group = "straight", length = 94.2, function = "uncoupler", name = "Uncoupler track 94.2 mm" }
+
+# Curves
+24107 = { kind = "curve", group = "r1", radius = 360.0, angle = 7.5, name = "Curve R1 7.5°" }
+24115 = { kind = "curve", group = "r1", radius = 360.0, angle = 15.0, name = "Curve R1 15°" }
+24130 = { kind = "curve", group = "r1", radius = 360.0, angle = 30.0, name = "Curve R1 30°" }
+24206 = { kind = "curve", group = "r2", radius = 437.5, angle = 5.7, name = "Curve R2 5.7°" }
+24207 = { kind = "curve", group = "r2", radius = 437.5, angle = 7.5, name = "Curve R2 7.5°" }
+24215 = { kind = "curve", group = "r2", radius = 437.5, angle = 15.0, name = "Curve R2 15°" }
+24224 = { kind = "curve", group = "r2", radius = 437.5, angle = 24.3, name = "Curve R2 24.3°" }
+24230 = { kind = "curve", group = "r2", radius = 437.5, angle = 30.0, name = "Curve R2 30°" }
+24315 = { kind = "curve", group = "r3", radius = 515.0, angle = 15.0, name = "Curve R3 15°" }
+24330 = { kind = "curve", group = "r3", radius = 515.0, angle = 30.0, name = "Curve R3 30°" }
+24430 = { kind = "curve", group = "r4", radius = 579.3, angle = 30.0, name = "Curve R4 30°" }
+24530 = { kind = "curve", group = "r5", radius = 643.6, angle = 30.0, name = "Curve R5 30°" }
+24912 = { kind = "curve", group = "r9", radius = 1114.6, angle = 12.1, name = "Curve R9 12.1°" }
+
+# Turnouts
+24611 = { kind = "turnout", group = "r2", length = 188.3, radius = 437.5, angle = 24.3, direction = "left", name = "Turnout, left" }
+24612 = { kind = "turnout", group = "r2", length = 188.3, radius = 437.5, angle = 24.3, direction = "right", name = "Turnout, right" }
+24711 = { kind = "turnout", group = "r9", length = 236.1, radius = 1114.6, angle = 12.1, direction = "left", name = "Wide-radius turnout, left" }
+24712 = { kind = "turnout", group = "r9", length = 236.1, radius = 1114.6, angle = 12.1, direction = "right", name = "Wide-radius turnout, right" }
+24630 = { kind = "three_way_turnout", group = "r2", length = 188.3, radius = 437.5, angle = 24.3, name = "Three-way turnout" }
+24671 = { kind = "curved_turnout", group = "r1", radius = 360.0, angle = 30.0, offset = 77.5, direction = "left", name = "Curved turnout, left" }
+24672 = { kind = "curved_turnout", group = "r1", radius = 360.0, angle = 30.0, offset = 77.5, direction = "right", name = "Curved turnout, right" }
+24771 = { kind = "curved_turnout", group = "r3", radius = 515.0, angle = 30.0, offset = 64.3, direction = "left", name = "Wide-radius curved turnout, left" }
+24772 = { kind = "curved_turnout", group = "r3", radius = 515.0, angle = 30.0, offset = 64.3, direction = "right", name = "Wide-radius curved turnout, right" }
+
+# Crossings and double slips
+24640 = { kind = "crossing", group = "straight", length = 188.3, angle = 24.3, name = "Crossing" }
+24740 = { kind = "crossing", group = "straight", length = 236.1, angle = 12.1, name = "Wide-radius crossing" }
+24624 = { kind = "double_slip", group = "straight", length = 188.3, angle = 24.3, name = "Double slip" }
+24720 = { kind = "double_slip", group = "straight", length = 236.1, angle = 12.1, name = "Wide-radius double slip" }
+
+# Track ends
+24977 = { kind = "bumper", group = "straight", length = 77.5, name = "Bumper" }
+24978 = { kind = "bumper", group = "straight", length = 77.5, name = "Bumper with lantern" }

@@ -1,0 +1,97 @@
+## Double-track main line around a freight yard.
+## The yard is connected to the inner track at two points.
+## Three sidings, all with a buffer stop.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Stahlwerk" {
+  description "K Track: R3 and R2 ovals, crossover, passing loop, freight yard, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/abzweigbogen.track"
+import "modules/gueterbahnhof.track"
+
+## Outer oval, counterclockwise.
+track Außenstrecke {
+  start (637.4, 61.7)
+  C1: 2262                     ## Crossover, outer track
+  2x 2209, 3x 2200, 2290
+  3x 2241 left
+  2206
+  3x 2241 left
+  B1: 22715                    ## East end of the passing loop
+  2x 2200, 2201, 2x 2206
+  N1: 22716 through>entry      ## West end of the passing loop
+  2202, 2293
+  3x 2241 left
+  2206
+  3x 2241 left
+  to Außenstrecke.start
+}
+
+## Passing loop between the two ovals.
+track Überholgleis {
+  from B1.diverging
+  2274 right                   # Matching curve, back parallel to the ovals
+  2x 2206
+  2274 right
+  to N1.diverging
+}
+
+## Leads from the outer to the inner track.
+track Gleiswechsel {
+  from C1.diverging
+  C2: 2262 diverging>entry     ## Crossover, inner track
+}
+
+## Inner oval, south side.
+track InnenSüd {
+  from C2.entry
+  3x 2200, 2x 2207
+  Y1: 2266 through>entry       ## Direct access to the yard
+}
+
+## Inner oval, clockwise from the crossover to the junction.
+track InnenNord {
+  from C2.through
+  3x 2231 right
+  2202, 2207, 2202
+  3x 2231 right
+  R1: 2266                     ## Access to the rolling mill
+  3x 2200, 2206, 2x 2207
+}
+
+## Siding to the rolling mill, entered clockwise from the inner oval.
+track Walzwerk {
+  from R1.diverging
+  2x 2221 right
+  2231 left
+  2x 2234 left                 # Turns away from the freight yard
+  2208, 2200, 2208, 2200
+  7391                         ## Buffer stop
+}
+
+place Abzweigung = Abzweigbogen.entry at InnenNord.end
+
+track InnenOst {
+  from Abzweigung.main
+  2x 2203, 2207, 2203
+  3x 2231 right
+  to Y1.entry
+}
+
+track Zufahrt {
+  from Abzweigung.branch
+  2201, 2207
+  3x 2221 right
+}
+
+place Güterhof = Güterbahnhof.lead at Zufahrt.end
+
+track Verbindungsgleis {
+  from Y1.diverging
+  2206
+  to Güterhof.link
+}
+
+note "Stahlwerk" at (900, 700)

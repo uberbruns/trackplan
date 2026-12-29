@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Show which parts of an inventory a layout leaves over"
+#USAGE arg "<path>" help="Layout or module file, or a folder for all its layouts"
+#USAGE flag "--inventory <inventory>" help=".inventory file" default="inventories/k-track.inventory"
+set -euo pipefail
+
+exec python -m trackplan spare "${usage_path?}" --inventory "${usage_inventory?}"

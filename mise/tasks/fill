@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Find straights that add up to a length"
+#USAGE arg "<length>" help="Length in mm"
+#USAGE flag "--system <system>" help="Track system, unless a layout is given" default="maerklin-c"
+#USAGE flag "--layout <layout>" help="Use the track system of this .track file"
+#USAGE flag "--inventory <inventory>" help="Use only this stock, minus the parts in the layout"
+#USAGE flag "--tolerance <mm>" help="Permitted deviation in mm" default="2"
+set -euo pipefail
+
+exec python -m trackplan fill "${usage_length?}" --system "${usage_system?}" --tolerance "${usage_tolerance?}" \
+  ${usage_layout:+--layout "$usage_layout"} \
+  ${usage_inventory:+--inventory "$usage_inventory"}

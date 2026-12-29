@@ -1,0 +1,32 @@
+## Oval with a through station and a factory.
+## Three sidings, all with a bumper.
+## All values in mm, origin at the bottom left, angles counterclockwise.
+layout "Schienenbus" {
+  description "Single-track R2 oval with a three-track station and two factory sidings"
+  system "maerklin-c"
+  board 2500 x 1050
+}
+
+import "modules/durchgangsbahnhof.track"
+import "modules/kehre.track"
+import "modules/fabrikanschluss.track"
+
+# The station is the fixed point, everything else hangs off its ports.
+place Bahnhof = Durchgangsbahnhof at (515, 85)
+
+place Ostkehre = Kehre.in at Bahnhof.east
+place Westkehre = Kehre.out at Bahnhof.west
+
+## Sidings of the factory, branch off to the inside of the oval.
+place Fabrik = Fabrikanschluss.east at Ostkehre.out
+
+## Far side of the oval, closes the circuit at the west loop.
+track Nordstrecke {
+  from Fabrik.west
+  4x 24188
+  2x 24172
+  to Westkehre.in
+}
+
+note "Haltepunkt Lindental" at (1250, 30)
+note "Fabrik" at (1080, 760)

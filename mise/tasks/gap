@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Show the offset between two track ends and matching straights"
+#USAGE arg "<file>" help="Layout or module file"
+#USAGE arg "<from>" help="Track end, e.g. Bahnhof.east or Gleis2.end"
+#USAGE arg "<to>" help="Track end"
+#USAGE flag "--inventory <inventory>" help="Use only straights the layout leaves over"
+set -euo pipefail
+
+exec python -m trackplan gap "${usage_file?}" "${usage_from?}" "${usage_to?}" \
+  ${usage_inventory:+--inventory "$usage_inventory"}

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Start the live view of a track plan in the browser"
+#MISE raw=true
+#USAGE arg "<path>" help="Layout or module file, or a folder to choose from its layouts" default="projects"
+#USAGE flag "--inventory <inventory>" help="Check the parts against an .inventory file, or against the one in a folder that matches the track system" default="inventories"
+#USAGE flag "--max-size <size>" help="Check the size in mm, e.g. 2400x1200"
+#USAGE flag "--port <port>" help="Port of the web server" default="8765"
+#USAGE flag "--no-browser" help="Do not open the browser"
+set -euo pipefail
+
+exec python -m trackplan view "${usage_path?}" --port "${usage_port?}" \
+  ${usage_inventory:+--inventory "$usage_inventory"} \
+  ${usage_max_size:+--max-size "$usage_max_size"} \
+  ${usage_no_browser:+--no-browser}

@@ -1,0 +1,118 @@
+## Two complete rings side by side, like the reels of a tape recorder, and a
+## third ring around both. All three are closed lines of their own, so three
+## trains can run at the same time. On the outer ring, one train can wait in the
+## passing loop while another one drives past.
+## Clockwise trains enter either inner ring from the outer ring. If they change
+## to the other ring in the middle, they return to the outer ring
+## counterclockwise: the two rings together turn a train around.
+## Variant of Kassette that uses all turnouts in inventories/k-track.inventory.
+layout "Tonband" {
+  description "K Track: two linked rings inside an outer ring, passing loop, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/einfahrt.track"
+
+# The south and north entries are the same module, rotated by 180°.
+place EinfahrtSüd = Einfahrt at (916.0, 114.6)
+place EinfahrtNord = Einfahrt.outer_in at AußenringOst.end
+
+# --- Outer ring, counterclockwise ---
+
+track AußenringOst {
+  from EinfahrtSüd.outer_out
+  2200, 3x 2206
+  H: 22715 through>entry       ## East end of the passing loop
+  3x 2241 left
+  2201, 2203
+  3x 2241 left
+  2293, 2207
+}
+
+track AußenringWest {
+  from EinfahrtNord.outer_out
+  2200, 2290, 2206, 2203, 3x 2207
+  3x 2241 left
+  2201, 2203
+  3x 2241 left
+  G: 22716                     ## West end of the passing loop
+  2202, 2293
+  to EinfahrtSüd.outer_in
+}
+
+# --- The two inner rings, counterclockwise ---
+
+track LinkeSpule {
+  from EinfahrtSüd.ring_out
+  3x 2231 left
+  2x 2202
+  L: 2262 through>entry        ## Change to the right ring
+  S: 2269 outer>entry          ## Access to the siding in the middle of the ring
+  2x 2221 left
+  2200, 2202, 2207
+  3x 2231 left
+  2208, 2200, 2208
+  3x 2231 left
+  2200
+  to EinfahrtSüd.ring_in
+}
+
+track RechteSpule {
+  from EinfahrtNord.ring_out
+  2x 2221 left
+  2232 left, 2234 left         # Together the same angle as one 30° curve
+  2204, 2207
+  R: 2262 through>entry        ## Change to the left ring
+  3x 2221 left
+  2204, 2207
+  3x 2231 left
+  2208, 2200, 2208
+  3x 2231 left
+  to EinfahrtNord.ring_in
+}
+
+## Link between the two rings. The direction of rotation changes with the ring.
+track Tonkopf {
+  from L.diverging
+  to R.diverging
+}
+
+# --- Sidings ---
+
+## Siding inside the left ring, entered clockwise.
+track StumpfgleisLinks {
+  from EinfahrtSüd.siding
+  2232 right
+  2209, 2x 2200
+  7391                         ## Buffer stop
+}
+
+## Siding inside the right ring, entered clockwise.
+track StumpfgleisRechts {
+  from EinfahrtNord.siding
+  2234 right, 2x 2235 right
+  2209
+  7391                         ## Buffer stop
+}
+
+## Passing loop along the south edge of the board, outside the outer ring.
+track Überholgleis {
+  from G.diverging
+  2274 left                    # Matching curve, parallel to the outer ring
+  2200, 2x 2207
+  2274 left
+  to H.diverging
+}
+
+## Second siding inside the left ring, entered clockwise from the curve before
+## the change to the right ring.
+track StumpfgleisMitte {
+  from S.inner
+  2221 right
+  3x 2200
+  7391                         ## Buffer stop
+}
+
+note "Linke Spule" at (700, 1050)
+note "Rechte Spule" at (1900, 650)

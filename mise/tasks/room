@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Show how far each siding could be extended, and what is in the way"
+#USAGE arg "<path>" help="Layout or module file, or a folder for all its layouts" default="projects"
+set -euo pipefail
+
+exec python -m trackplan room "${usage_path?}"

@@ -1,0 +1,118 @@
+## Two ovals. A diagonal line across the inner oval turns it into a
+## reversing loop: a counterclockwise train that takes the diagonal
+## leaves it running clockwise.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Doppelagent" {
+  description "K Track: R3 and R2 ovals, diagonal reversing line through the inner oval, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/diagonalabzweig.track"
+import "modules/abzweigbogen.track"
+
+# The south and north junctions are the same module, rotated by 180°.
+place Süd = Diagonalabzweig at (591.4, 103.0)
+place Nord = Diagonalabzweig.outer_in at AußenOst.end
+place Stumpfgleisbogen = Abzweigbogen.entry at Nord.inner_in
+
+## Reversing line. Reachable from both ovals in counterclockwise direction,
+## at either end. Clockwise trains can only back into it.
+track Diagonale {
+  from Süd.diagonal
+  2231 left
+  2234 left
+  2200, 2202, 2200, 2207, 2204, 2207
+  2231 right
+  2234 right
+  to Nord.diagonal
+}
+
+# --- Outer oval, counterclockwise ---
+
+track AußenSüd {
+  from Süd.outer_out
+  5x 2200, 2290
+  C1: 2266 through>entry       ## Crossover, outer track
+}
+
+track AußenOst {
+  from AußenSüd.end
+  3x 2241 left
+  2202, 2293
+  3x 2241 left
+}
+
+track AußenNord {
+  from Nord.outer_out
+  2200, 5x 2206
+  B1: 22715                    ## Access to the bypass siding
+  3x 2241 left
+  2202, 2293
+  3x 2241 left
+  to Süd.outer_in
+}
+
+# --- Inner oval, counterclockwise ---
+
+## Lets clockwise trains enter the inner oval and counterclockwise trains
+## leave it.
+track Gleiswechsel {
+  from C1.diverging
+  C2: 2266 diverging>entry     ## Crossover, inner track
+}
+
+track InnenSüd {
+  from Süd.inner_out
+  2200, 2208, 2200, 2206, 2208, 2206
+  to C2.entry
+}
+
+track InnenOst {
+  from C2.through
+  3x 2231 left
+  2208, 2200
+  to Stumpfgleisbogen.main
+}
+
+track InnenNord {
+  from Nord.inner_out
+  2209, 2x 2206, 2207
+  D1: 22716 through>entry      ## Access to the inner siding
+  3x 2231 left
+  2x 2201, 2208
+  3x 2231 left
+  to Süd.inner_in
+}
+
+## Siding inside the inner oval. A train that has turned on the diagonal
+## from south to north can run straight into it.
+track Stumpfgleis {
+  from Stumpfgleisbogen.branch
+  2x 2208, 2200, 2208
+  3x 2221 right
+  2209, 3x 2200
+  7391                         ## Buffer stop
+}
+
+## Siding in the space between the two ovals, entered counterclockwise
+## from the outer oval.
+track Umgehungsgleis {
+  from B1.diverging
+  2x 2231 left
+  2x 2235 left
+  2x 2200
+  2231 left
+  2x 2208
+  7391                         ## Buffer stop
+}
+
+## Siding in the western half of the inner oval, entered clockwise.
+track StumpfgleisInnen {
+  from D1.diverging
+  3x 2221 right
+  2232 right
+  2232 right
+  3x 2207
+  7391                         ## Buffer stop
+}

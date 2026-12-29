@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run the tests"
+set -euo pipefail
+
+exec python -m unittest discover tests

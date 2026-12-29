@@ -1,0 +1,44 @@
+# Märklin K Track, counted by hand on 2026-12-28.
+inventory "K Track" {
+  system "maerklin-k"
+}
+
+group Curves {
+  8x 2221            # R1 30°
+  15x 2231           # R2 30°
+  2x 2232            # R2 22.5°
+  2x 2234            # R2 7.5°
+  2x 2235            # R2 3.75°
+  12x 2241           # R3 30°
+  2x 2274            # compensating curve 14° 26'
+}
+
+group Turnouts {
+  2x 2262            # left
+  2x 2266            # right
+  22715              # wide radius, left
+  22716              # wide radius, right
+  2269               # curved turnout, right
+  2x 2260            # double slip
+}
+
+group Straights {
+  17x 2200           # 180 mm
+  2290               # 180 mm, feeder track
+  10x 2206           # 168.9 mm
+  10x 2207           # 156 mm
+  2x 2209            # 217.9 mm
+}
+
+group ShortStraights {
+  2x 2201            # 90 mm
+  4x 2202            # 45 mm
+  3x 2203            # 30 mm
+  6x 2204            # 22.5 mm
+  12x 2208           # 35.1 mm
+  2x 2293            # 41.3 mm
+}
+
+group BufferStops {
+  3x 7391            # clip-on, without light
+}

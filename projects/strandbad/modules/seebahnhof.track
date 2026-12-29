@@ -1,0 +1,49 @@
+## Station heading east. One ladder at the west end reaches both inner tracks.
+module Seebahnhof {
+
+  ## Platform track on the main line.
+  track Hauptgleis {
+    W1: 2262                   ## Start of the ladder
+    2209, 3x 2200, 2206, 2207
+    E1: 2266 through>entry     ## Exit of track 1
+  }
+
+  track Weichenstraße {
+    from W1.diverging
+    W2: 2260 b1>b2             ## Double slip to track 1
+    2206
+    W3: 2262 diverging>entry   ## End of the ladder, track 2
+  }
+
+  ## Passing track, connected at both ends.
+  track Gleis1 {
+    from W2.a2
+    2200, 2202, 2200, 2206, 2293, 2207
+    2232 right
+    to E1.diverging
+  }
+
+  ## Track of the inner line around the lake.
+  track Gleis2 {
+    from W3.entry
+    2x 2200, 2290, 2206
+  }
+
+  ## Locomotive siding, follows the main line around the west curve.
+  track Lokgleis {
+    from W2.a1
+    2207
+    2x 2231 right
+    2201
+    2231 right
+    2200
+    2231 right
+    2202
+    7391                       ## Buffer stop
+  }
+
+  port west = W1.entry
+  port east = E1.entry
+  port relief = Gleis2.end
+  port west_line = W3.through
+}

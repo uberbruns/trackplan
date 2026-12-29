@@ -1,0 +1,29 @@
+## Main line section with two factory sidings. Runs from east to west.
+module Fabrikanschluss {
+  track Hauptgleis {
+    24188
+    T1: 24611                  ## Branches left, to the inside of the oval
+  }
+
+  ## Siding with space for about three two-axle freight cars.
+  track Anschlussgleis {
+    from T1.diverging
+    24224 right
+    24997                      ## Uncoupler
+    T2: 24612 through>entry    ## Access to the loading spur
+    2x 24172
+    24977
+  }
+
+  ## Loading spur towards the east. Trains reverse out of the siding to reach it.
+  track Stichgleis {
+    from T2.diverging
+    24224 left
+    2x 24094
+    24224 right
+    24977
+  }
+
+  port east = Hauptgleis.start
+  port west = T1.through
+}

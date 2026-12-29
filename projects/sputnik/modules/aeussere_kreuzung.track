@@ -1,0 +1,17 @@
+## Swaps the outer and the middle circle. Both cross on the double slip,
+## which stays set to straight ahead. Runs from west to east.
+module ÄußereKreuzung {
+
+  ## From the middle to the outer circle.
+  track Diagonale {
+    W: 2266 entry>diverging    ## Stays set to diverging, straight on is the siding
+    X: 2260 a1>a2              ## Used as a crossing
+    2232 left
+  }
+
+  port middle_in = W.entry
+  port outer_out = Diagonale.end
+  port outer_in = X.b1
+  port middle_out = X.b2
+  port siding = W.through
+}

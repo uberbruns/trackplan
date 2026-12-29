@@ -1,0 +1,8 @@
+## R2 semicircle, 875 mm between track centres. Curves left from in to out.
+module Kehre {
+  track Bogen {
+    6x 24230 left
+  }
+  port in = Bogen.start
+  port out = Bogen.end
+}

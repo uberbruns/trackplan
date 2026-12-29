@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Show size, sidings, open ends and connections of a layout"
+#USAGE arg "<path>" help="Layout or module file, or a folder for all its layouts" default="projects"
+set -euo pipefail
+
+exec python -m trackplan topology "${usage_path?}"

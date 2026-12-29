@@ -1,0 +1,92 @@
+## Oval with a reversing line through the middle and two chocolate factories in the east.
+## Three sidings, all with a buffer stop.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Schokoladenfabrik" {
+  description "K Track: R3 oval, reversing line, inner east line, two chocolate factories with three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/fabrik.track"
+import "modules/abzweigbogen.track"
+
+track Süd {
+  start (588.5, 38.6)
+  S1: 2262                     ## South end of the reversing line
+  2209, 2x 2200, 3x 2206
+}
+
+place UntereFabrik = Fabrik.main at Süd.end
+
+track Ostbogen {
+  from UntereFabrik.entry
+  3x 2241 left
+  2208, 2200
+  3x 2241 left
+}
+
+track Nord {
+  from Ostbogen.end
+  E1: 22716 through>entry      ## North end of the east line
+  2208, 2207, 2204
+  N1: 2262                     ## North end of the reversing line
+  2202, 2290, 2203, 2206, 2203, 2206, 2204
+  W1: 2266 through>entry       ## The west link leaves here
+}
+
+track Westbogen {
+  from Nord.end
+  3x 2241 left
+  2208, 2200
+  3x 2241 left
+  to Süd.start
+}
+
+## Turns counterclockwise trains to clockwise running.
+track Wendegleis {
+  from S1.diverging
+  2x 2231 left
+  2200
+  C1: 22715                    ## The west link joins here
+  2207
+  2x 2231 right
+  2202, 2203
+  to N1.diverging
+}
+
+## Link from the north side to the reversing line.
+track Westverbindung {
+  from W1.diverging
+  2x 2231 right
+  2200
+  to C1.diverging
+}
+
+## Line inside the east curve, clockwise from the main line to the lower factory.
+track Oststrecke {
+  from E1.diverging
+  2202
+}
+
+place Fabrikbogen = Abzweigbogen.entry at Oststrecke.end
+
+track Ostrückführung {
+  from Fabrikbogen.main
+  2200, 2208, 2200
+  2x 2231 right
+  2x 2234 right
+  to UntereFabrik.inner
+}
+
+## Siding of the upper factory, entered clockwise from the east line.
+track ObereFabrik {
+  from Fabrikbogen.branch
+  2x 2201, 2200, 2202
+  2221 right
+  2x 2231 right
+  2x 2207, 2208, 2x 2207
+  7391                         ## Buffer stop
+}
+
+note "Untere Fabrik" at (1250, 245)
+note "Obere Fabrik" at (1500, 800)

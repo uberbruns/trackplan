@@ -1,0 +1,20 @@
+## Connects the outer oval, the inner oval and the diagonal.
+## Trains arriving on the outer or inner oval can continue on the inner oval
+## or on the diagonal.
+module Diagonalabzweig {
+
+  track Außengleis {
+    J1: 2262                   ## Leaves the outer oval
+  }
+
+  track Innengleis {
+    from J1.diverging
+    J2: 2260 b1>b2             ## Double slip on the inner oval
+  }
+
+  port outer_in = J1.entry
+  port outer_out = J1.through
+  port inner_in = J2.a1
+  port inner_out = J2.a2
+  port diagonal = J2.b2
+}

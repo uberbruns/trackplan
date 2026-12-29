@@ -1,0 +1,91 @@
+## Oval around a lying figure 8. Both are closed lines of their own, so two
+## trains can run at the same time.
+## Three links join them. The north link (N, WN) and the south link (S, WS) are
+## entered counterclockwise and left clockwise. The west link (W, WW) is
+## entered clockwise and left counterclockwise.
+## Keep the direction: in by the north link, out by the west link, or the
+## other way round. Turn around: in by the north link, through the whole 8 and
+## out by the south link, or the other way round.
+## A clockwise train is turned around by the west link both in and out: it
+## takes the east lobe in between, and the double slip X is thrown to curved
+## while the train is in that lobe.
+## Built only from the pieces in inventories/k-track.inventory.
+layout "Rollschuhdisco" {
+  description "K Track: R3 oval around a lying figure 8, three links between them, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/liegende_acht.track"
+
+## Oval, counterclockwise.
+track Oval {
+  start (586.2, 100.4)
+  2207, 2203, 2207
+  WW: 22716 through>entry      ## West link
+  2208, 2200, 2208, 2290, 2204, 2206
+  WS: 2260                     ## South link on the inside, outer siding on the outside
+  2x 2208
+  3x 2241 left
+  2207
+  3x 2241 left
+  BN: 22715                    ## Access to the north siding
+  2201, 2206, 2202, 2206
+  WN: 2262                     ## North link
+  2200, 2204, 2200, 2204, 2207
+  3x 2241 left
+  2207
+  3x 2241 left
+  to Oval.start
+}
+
+## From the oval into the west lobe.
+track Nordverbindung {
+  from WN.diverging
+  2x 2200, 2206, 2207
+}
+
+place Acht = LiegendeAcht.north at Nordverbindung.end
+
+## From the east lobe back to the oval.
+track Südverbindung {
+  from Acht.south
+  2207
+  to WS.b2
+}
+
+## From the bottom of the west lobe onto the oval, counterclockwise.
+track Westverbindung {
+  from Acht.west
+  2202, 2207, 2208
+  2x 2235 right
+  to WW.diverging
+}
+
+## Siding above the middle of the 8, entered counterclockwise.
+track StumpfgleisNord {
+  from BN.diverging
+  2200, 5x 2206
+  7391                         ## Buffer stop
+}
+
+## Siding inside the east lobe.
+track StumpfgleisSchleife {
+  from Acht.siding
+  2200
+  2231 left
+  2221 left
+  2x 2208, 2206, 2208
+  7391                         ## Buffer stop
+}
+
+## Siding along the south edge of the board, outside the oval, entered
+## clockwise.
+track StumpfgleisAußen {
+  from WS.b1
+  2232 right
+  8x 2200, 2207
+  7391                         ## Buffer stop
+}
+
+note "Rollschuhdisco" at (600, 700)

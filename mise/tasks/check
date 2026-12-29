@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Check a track plan, exit code 1 on errors"
+#USAGE arg "<file>" help="Layout or module file" default="projects/schienenbus/layout.track"
+#USAGE flag "--inventory <inventory>" help="Check the parts against an .inventory file"
+#USAGE flag "--max-size <size>" help="Check the size in mm, e.g. 2400x1200"
+set -euo pipefail
+
+exec python -m trackplan check "${usage_file?}" \
+  ${usage_inventory:+--inventory "$usage_inventory"} \
+  ${usage_max_size:+--max-size "$usage_max_size"}

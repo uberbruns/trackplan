@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="List the articles of a track system"
+#USAGE arg "<system>" help="Name or path to a .toml file" default="maerklin-c"
+set -euo pipefail
+
+exec python -m trackplan parts "${usage_system?}"
