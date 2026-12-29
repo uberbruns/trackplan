@@ -13,6 +13,7 @@ from unittest import mock
 from trackplan.__main__ import main
 from trackplan.analysis import drive, find_end, is_stop, matching_straights, passage, room, spare_parts, topology
 from trackplan.catalog import _BUILDERS, load_catalog
+from trackplan.feeder import _resistances, feeder_positions
 from trackplan.geometry import Pose
 from trackplan.inventory import load_inventory
 from trackplan.layout import compute
@@ -339,6 +340,8 @@ class AnalysisTest(FileTestCase):
             (("topology", projects), "== Strandbad"),
             (("clearance", demo, "--below", "80"), "closer than 80 mm (minimum 57 mm)"),
             (("room", demo), "R 360 left"),
+            (("feeder", demo), "<- feeder"),
+            (("feeder", EXAMPLE), "The track system has no feeder track"),
             (("drive", demo, "Innenoval", "--backwards"), "W3.through, the turnout is set for another track"),
             (("spare", demo, "--inventory", stock), "Inventory: K Track"),
             (("gap", demo, "Bahnhof.outer_east", "Außenoval.start"), "mm"),
@@ -363,6 +366,60 @@ class AnalysisTest(FileTestCase):
         self.assertEqual(code, 0)
         self.assertIn("171.7 mm short", output)
         self.assertIn("+0.0 mm  24172", output)
+
+
+class FeederTest(FileTestCase):
+    K_TRACK = 'layout "K" {\n system "maerklin-k"\n}\n'
+
+    def positions(self, content):
+        plan = self.plan(self.K_TRACK + content)
+        self.assertEqual(self.texts(plan), [])
+        return {plan.content.pieces[p.index].id: p for p in feeder_positions(plan)}
+
+    def test_resistance_of_a_ring(self):
+        # Two ways around a ring of 12 joints are a parallel circuit: k * (12 - k) / 12
+        plan = self.plan(self.K_TRACK + "track R {\n start (0, 0)\n 12x 2231 left\n to R.start\n}")
+        links = [(a, b) for (a, _), (b, _) in plan.connections]
+        for source in (0, 5):
+            values = _resistances(plan.content.pieces, links, list(range(12)), [source], 0.0, 0.0)[source]
+            for i, value in enumerate(values):
+                k = abs(i - source)
+                self.assertAlmostEqual(value, k * (12 - k) / 12)
+
+    def test_resistance_adds_up_along_a_track(self):
+        plan = self.plan(self.K_TRACK + "track S {\n 2200\n 2262\n 2200\n}")
+        links = [(a, b) for (a, _), (b, _) in plan.connections]
+        values = _resistances(plan.content.pieces, links, [0, 1, 2], [0], 1.0, 4.0)[0]
+        # 2 joints, half of both straights, the whole turnout
+        for value, expected in zip(values, (0, 1 + 0.09 + 0.08445 + 2, 2 + 0.18 + 0.1689 + 4)):
+            self.assertAlmostEqual(value, expected)
+
+    def test_middle_of_a_track_is_best(self):
+        positions = self.positions("track S {\n 2x 2200, 2290, 2x 2200\n 7391\n}")
+        self.assertEqual(len(positions), 5)
+        best = next(iter(positions))
+        self.assertEqual((best, positions[best].used), ("S/3", True))
+        self.assertAlmostEqual(positions[best].score, 0)
+
+    def test_turnouts_on_the_way(self):
+        positions = self.positions(
+            "track S {\n 2200\n A: 2262\n B: 2262\n C: 2262\n 2200, 2206\n}\ntrack T {\n from B.diverging\n 2200\n}"
+        )
+        self.assertEqual({k: p.turnouts for k, p in positions.items()}, {"S/1": 3, "S/5": 3, "T/1": 2})
+        self.assertAlmostEqual(positions["S/1"].far_length, 180 + 168.9)
+        self.assertEqual(positions["T/1"].far_length, 0)
+
+    def test_module_placed_twice_offers_no_position(self):
+        positions = self.positions(
+            "module M {\n port a = T.start\n port b = T.end\n track T {\n 2200\n }\n}\n"
+            "place A = M at (0, 0)\nplace B = M.a at A.b\ntrack S {\n from B.b\n 2200\n}"
+        )
+        self.assertEqual(list(positions), ["S/1"])
+
+    def test_separate_networks_are_rated_on_their_own(self):
+        positions = self.positions("track A {\n start (0, 0)\n 3x 2200\n}\ntrack B {\n start (0, 500)\n 2200\n}")
+        self.assertEqual({k: p.network for k, p in positions.items()}, {"A/2": 0, "A/1": 0, "A/3": 0, "B/1": 1})
+        self.assertEqual(positions["B/1"].score, 0)
 
 
 class CheckTest(FileTestCase):

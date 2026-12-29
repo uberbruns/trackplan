@@ -7,9 +7,11 @@ from collections import Counter
 from .analysis import Run, Section, drive, find_end, is_stop, matching_straights, room, spare_parts, topology
 from .catalog import Catalog
 from .clearance import ROUNDING, find_tight_spots
+from .feeder import FAR, Position, feeder_article, feeder_positions
 from .layout import End, Node, Plan, describe_gap, fits
 
 CLOSE = 5.0  # by default, spacings up to this much above the minimum are listed
+LISTED_TRACKS = 5  # tracks for which the best feeder position is listed
 
 
 def print_check(plan: Plan, max_size: tuple[float, float] | None) -> None:
@@ -130,6 +132,43 @@ def print_spare(plan: Plan) -> None:
         name = plan.catalog.articles.get(article, {}).get("name", "not part of the track system")
         lacking = "  lacking" if left < 0 else ""
         print(f"  {needed[article]:>4}  {plan.inventory.stock[article]:>5}  {left:>5}  {article:<6} {name}{lacking}")
+
+
+def print_feeder(plan: Plan) -> None:
+    article = feeder_article(plan)
+    if article is None:
+        print("The track system has no feeder track")
+        return
+    positions = feeder_positions(plan)
+    pieces = plan.content.pieces
+    used = [p.piece.article == article for p in pieces]
+    print(f"Feeder track {article}: {', '.join(p.id for p, u in zip(pieces, used) if u) or 'none in the plan'}")
+    networks = topology(plan).networks
+    if networks > 1:
+        print(f"Separate networks: {networks}, each one needs its own feeder")
+    if not positions:
+        print(f"No straight can be swapped with {article}")
+        return
+    print("Each position is rated as the only feeder. Weakest and average: resistance to the weakest")
+    print("spot and to all track, compared with the lowest value of any position")
+    print(f"\n  weakest  average  turnouts  behind {FAR}+  position")
+    for number in dict.fromkeys(p.network for p in positions):
+        for position in _shown([p for p in positions if p.network == number], pieces):
+            placed = pieces[position.index]
+            mark = "  <- feeder" if position.used else ""
+            print(
+                f"  {position.weakest:>+7.0%}  {position.average:>+7.0%}  {position.turnouts:>8}"
+                f"  {position.far_length / 1000:>7.1f} m  {placed.id}  {placed.source.file}:{placed.source.line}{mark}"
+            )
+
+
+def _shown(positions: list[Position], pieces: list) -> list[Position]:
+    """The best position of the best tracks, and every feeder of the plan."""
+    best: dict[str, Position] = {}
+    for p in positions:
+        best.setdefault(pieces[p.index].id.rpartition("/")[0], p)
+    listed = list(best.values())[:LISTED_TRACKS]
+    return [p for p in positions if p.used or p in listed]
 
 
 def print_room(plan: Plan) -> None:

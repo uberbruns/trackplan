@@ -8,7 +8,8 @@ Layouts and modules are `.track` files, inventories are `.inventory` files. Read
 2. Ask for the board size if neither the request nor an existing layout states it.
 3. Create `projects/<name>/layout.track` with a `layout` block that contains `system` and `board`. Put modules into `projects/<name>/modules/`.
 4. Build the plan in small steps and run the check after each step.
-5. Tell the user to review the layout with `mise run view`.
+5. If the inventory contains a feeder track, place it with `mise run feeder`.
+6. Tell the user to review the layout with `mise run view`.
 
 ## Change a layout
 
@@ -36,6 +37,7 @@ Use these commands instead of writing scripts or estimating. They compute the an
 | `mise run topology <path>` | size, board margins, sidings with length, open ends, connections, whether a train can change direction without backing up |
 | `mise run clearance <path>` | closest tracks and board margins; `--below <mm>` sets the limit |
 | `mise run room <path>` | free length behind each siding, straight and for every radius, and what is in the way |
+| `mise run feeder <path>` | positions for the feeder track, rated by the electrical resistance to all other track |
 | `mise run spare <path> --inventory <file>` | used, available and spare parts |
 | `mise run drive <file> [track]` | way of a train while no turnout is thrown: tracks in order, length, full turns, where it ends; `--backwards` reverses the train |
 | `mise run gap <file> <from> <to>` | offset between two track ends and straights that close it |
@@ -44,6 +46,7 @@ Use these commands instead of writing scripts or estimating. They compute the an
 - `<path>` is a layout or a folder with layouts.
 - A track end is written as `<module, track or track piece>.<port>`, for example `Bahnhof.east`, `Gleis2.end` or `Bahnhof/W1.entry`.
 - `drive` sets the turnouts as the plan writes their routes.
+- `feeder` lists the best position of up to five tracks per network, and the feeder track of the plan. Swap the feeder track with the straight at the chosen position; both have the same length. The losses are assumptions, so use the values to compare positions only. Turnouts are assumed to conduct to all branches in every setting.
 - Siding lengths are measured from the turnout to the buffer stop, without either.
 - The commands do not search for layouts. `fill` and `gap` handle one length at a time. `room` tests one straight or curve at a time.
 - `mise run <task> --help` lists all arguments. Paths are relative to the folder of this file.
@@ -83,6 +86,7 @@ Run `mise run test` after every change. The tests use the supplied layouts and i
 | `trackplan/layout.py` | computes positions, checks the plan |
 | `trackplan/clearance.py` | finds tracks that are too close together |
 | `trackplan/analysis.py` | topology, driving, free space, gaps, matching straights |
+| `trackplan/feeder.py` | resistance between feeder track and layout |
 | `trackplan/report.py` | text output of the commands |
 | `trackplan/inventory.py` | reads `.inventory` files, compares parts |
 | `trackplan/server.py` | web server, file watching, server-sent events |

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Compare positions for the feeder track by the electrical resistance to all other track"
+#USAGE arg "<path>" help="Layout or module file, or a folder for all its layouts" default="projects"
+set -euo pipefail
+
+exec python -m trackplan feeder "${usage_path?}"

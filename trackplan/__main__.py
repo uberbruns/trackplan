@@ -15,6 +15,7 @@ from .report import (
     print_check,
     print_clearance,
     print_drive,
+    print_feeder,
     print_gap,
     print_room,
     print_spare,
@@ -41,6 +42,7 @@ def main() -> int:
         "topology": "show size, sidings, open ends and what is connected to what",
         "clearance": "show the closest tracks and the distance to the board edges",
         "room": "show how far each siding could be extended, and what is in the way",
+        "feeder": "compare positions for the feeder track by the electrical resistance to all other track",
         "spare": "show which parts of an inventory a layout leaves over",
     }
     analyses = {name: commands.add_parser(name, help=text) for name, text in questions.items()}
@@ -138,6 +140,8 @@ def _analyse(args: argparse.Namespace) -> int:
             print_clearance(plan, args.below)
         elif args.command == "room":
             print_room(plan)
+        elif args.command == "feeder":
+            print_feeder(plan)
         else:
             print_spare(plan)
     return 0 if valid else 1

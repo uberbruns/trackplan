@@ -233,7 +233,7 @@ A track system is a TOML file like [maerklin-c.toml](trackplan/catalogs/maerklin
 | `three_way_turnout` | `length`, `radius`, `angle` |
 | `crossing`, `double_slip` | `length`, `angle` |
 
-Every article also needs `name` and `group`. `function` is optional. Article numbers start with a digit. A `bumper` with `clip_on = true` sits on the rails of the last track piece and adds no track.
+Every article also needs `name` and `group`. `function` is optional; `function = "feeder"` marks the feeder track for `mise run feeder`. Article numbers start with a digit. A `bumper` with `clip_on = true` sits on the rails of the last track piece and adds no track.
 
 The optional `min_spacing` at the top of the file turns on the clearance check.
 
