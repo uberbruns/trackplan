@@ -1,23 +1,55 @@
 # Working on track plans
 
-Plans are `.track` files, inventories are `.inventory` files. Read [FORMAT.md](FORMAT.md) before the first change.
+Layouts and modules are `.track` files, inventories are `.inventory` files. Read [FORMAT.md](FORMAT.md) before the first change.
+
+## Create a layout
+
+1. Read the inventory in `inventories/`. It lists the pieces the user owns and names the track system.
+2. Ask for the board size if neither the request nor an existing layout states it.
+3. Create `projects/<name>/layout.track` with a `layout` block that contains `system` and `board`. Put modules into `projects/<name>/modules/`.
+4. Build the plan in small steps and run the check after each step.
+5. Tell the user to review the layout with `mise run view`.
+
+## Change a layout
 
 1. Read the main file and the modules you want to change. `##` comments describe the purpose of a section.
-2. Change the plan. Use only articles from `mise run parts`.
-3. Check with `mise run check <main file>` and fix all errors. Exit code 0 means valid.
-4. If an inventory or a size limit applies, add `--inventory <file>` and `--max-size <width>x<height>`.
+2. Change the plan. Use only articles from `mise run parts <system>`.
+3. Run the check and fix all errors.
 
-Use these commands instead of writing scripts or estimating:
+## Check
 
-- `mise run topology <path>`: sidings, open ends, connections, size
-- `mise run clearance <path>`: closest tracks, board margins
-- `mise run room <path>`: how far a siding can be extended
-- `mise run spare <path> --inventory <file>`: parts left over
-- `mise run drive <file> [track]`: where a train goes if no turnout is thrown
-- `mise run gap <file> <from> <to>`: offset between two track ends
-- `mise run fill <length> --layout <file> --inventory <file>`: straights for a length from the parts left over
+```bash
+mise run check projects/kassette/layout.track --inventory inventories/k-track.inventory --max-size 2600x1400
+```
 
-Rules:
+The check prints the structure with coordinates, the size, the parts list, and messages with file and line. The exit code is 0 if the plan has no errors and 1 otherwise.
+
+`--inventory` checks the parts and `--max-size` checks the size. Use both if an inventory and a board size apply. Without a file, `check` uses Schienenbus.
+
+## Answer questions about a layout
+
+Use these commands instead of writing scripts or estimating. They compute the answer from the plan, and the same files always give the same answer.
+
+| Command | Answer |
+|---|---|
+| `mise run parts <system>` | articles of a track system with their ports; the systems are `maerklin-c` and `maerklin-k` |
+| `mise run topology <path>` | size, board margins, sidings with length, open ends, connections, whether a train can change direction without backing up |
+| `mise run clearance <path>` | closest tracks and board margins; `--below <mm>` sets the limit |
+| `mise run room <path>` | free length behind each siding, straight and for every radius, and what is in the way |
+| `mise run spare <path> --inventory <file>` | used, available and spare parts |
+| `mise run drive <file> [track]` | way of a train while no turnout is thrown: tracks in order, length, full turns, where it ends; `--backwards` reverses the train |
+| `mise run gap <file> <from> <to>` | offset between two track ends and straights that close it |
+| `mise run fill <length> --layout <file> --inventory <file>` | straights that add up to a length, taken from the spare parts |
+
+- `<path>` is a layout or a folder with layouts.
+- A track end is written as `<module, track or track piece>.<port>`, for example `Bahnhof.east`, `Gleis2.end` or `Bahnhof/W1.entry`.
+- `drive` sets the turnouts as the plan writes their routes.
+- Siding lengths are measured from the turnout to the buffer stop, without either.
+- The commands do not search for layouts. `fill` and `gap` handle one length at a time. `room` tests one straight or curve at a time.
+- `mise run <task> --help` lists all arguments. Paths are relative to the folder of this file.
+- Without mise, run `python3 -m trackplan --help` with Python 3.11 or newer.
+
+## Rules
 
 - Do not compute coordinates by hand. Connect parts with `from`, `at` and `to`.
 - End every track that meets existing track with `to`. Otherwise a gap may only show up as an info message.
@@ -26,4 +58,32 @@ Rules:
 - Put recurring or self-contained sections into a module in a separate file.
 - Document modules, tracks and turnouts with `##`: purpose and operation, not the article number.
 
-After changes to the Python code: `mise run test`.
+## View
+
+`mise run view [path]` serves the plan at <http://127.0.0.1:8765/> and pushes every saved change to the browser. The path is a layout, a module file or a folder, by default `projects/`.
+
+- A folder offers all `.track` files with a `layout` block in a menu, including those in subfolders.
+- Each layout gets the inventory in `inventories/` that matches its track system. `--inventory` selects another file or folder.
+- If several inventories match, the first one in alphabetical order is used.
+- `--max-size`, `--port` and `--no-browser` are further options.
+- On syntax errors, the view keeps the last valid drawing.
+
+`/api/plan` returns the computed plan as JSON, `/api/layouts` the available layouts. In a folder, `?layout=<file>` selects the plan.
+
+## Change the Python code
+
+Run `mise run test` after every change. The tests use the supplied layouts and inventory, and they fail if these files are missing.
+
+| File | Purpose |
+|---|---|
+| `mise/config.toml` | Python version |
+| `mise/tasks/` | one script per task, with description and arguments at the top |
+| `trackplan/parser.py` | reads `.track` files |
+| `trackplan/catalog.py` | track piece geometry from `catalogs/*.toml` |
+| `trackplan/layout.py` | computes positions, checks the plan |
+| `trackplan/clearance.py` | finds tracks that are too close together |
+| `trackplan/analysis.py` | topology, driving, free space, gaps, matching straights |
+| `trackplan/report.py` | text output of the commands |
+| `trackplan/inventory.py` | reads `.inventory` files, compares parts |
+| `trackplan/server.py` | web server, file watching, server-sent events |
+| `trackplan/web/` | view (SVG, no build step) |

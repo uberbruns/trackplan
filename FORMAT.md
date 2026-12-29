@@ -236,3 +236,9 @@ A track system is a TOML file like [maerklin-c.toml](trackplan/catalogs/maerklin
 Every article also needs `name` and `group`. `function` is optional. Article numbers start with a digit. A `bumper` with `clip_on = true` sits on the rails of the last track piece and adds no track.
 
 The optional `min_spacing` at the top of the file turns on the clearance check.
+
+### Origin of the supplied data
+
+Märklin C Track (`maerklin-c`) and part of K Track (`maerklin-k`) are included, both in H0. The lengths, radii and angles come from Märklin's product pages and the C Track manual.
+
+The straight offset in the outer branch of curved turnouts is derived from the stated parallel spacing. It is 77.5 and 64.3 mm for C Track and 64.6 mm for K Track. For 24671/24672 it matches the dimensions in the manual. For 24771/24772 and K Track it has not been checked against a drawing.
