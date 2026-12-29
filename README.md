@@ -2,6 +2,10 @@
 
 Trackplan is a toolkit for designing model railway layouts with AI agents. Layouts are text files, and a live view renders them in the browser.
 
+![Sputnik layout: three nested circles that form one continuous line, with article numbers and colors by module](images/sputnik.jpg)
+
+*[Sputnik](projects/sputnik/layout.track), one of the included layouts, exported from the view.*
+
 Model railways are built from prefabricated track with fixed lengths and radii. A design has to close geometrically, fit on the board and get by with the pieces at hand. Trackplan divides this work: the agent decides which piece follows which, while positions and constraints are computed instead of estimated.
 
 > [!NOTE]
