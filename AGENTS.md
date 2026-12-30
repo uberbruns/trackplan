@@ -63,15 +63,26 @@ Use these commands instead of writing scripts or estimating. They compute the an
 
 ## View
 
-`mise run view [path]` serves the plan at <http://127.0.0.1:8765/> and pushes every saved change to the browser. The path is a layout, a module file or a folder, by default `projects/`.
+The view consists of static HTML pages. Each page contains the computed plan of one layout and needs no server. `index.html` shows the first layout.
+
+`mise run view [path]` writes the pages to `mise/tmp/webserver/<port>/`, serves them at <http://127.0.0.1:8765/> and shows every saved change in the browser. The path is a layout, a module file or a folder, by default `projects/`.
 
 - A folder offers all `.track` files with a `layout` block in a menu, including those in subfolders.
 - Each layout gets the inventory in `inventories/` that matches its track system. `--inventory` selects another file or folder.
 - If several inventories match, the first one in alphabetical order is used.
-- `--max-size`, `--port` and `--no-browser` are further options.
+- `--max-size`, `--port`, `--output` and `--no-browser` are further options.
 - On syntax errors, the view keeps the last valid drawing.
 
-`/api/plan` returns the computed plan as JSON, `/api/layouts` the available layouts. In a folder, `?layout=<file>` selects the plan.
+The page name follows from the file: `projects/kassette/layout.track` becomes `kassette.html`, and `a/b.track` becomes `a-b.html`. The element `#data` of a page contains the plan as JSON.
+
+`python -m trackplan build <path> --output <folder>` writes the pages without starting a server. `--live` adds `live.js`, which loads changes from the local preview. Without this flag, the pages contain no code for live updates.
+
+## Publish
+
+`mise run deploy` writes the pages of all layouts to `docs/`, without the code for live updates. GitHub Pages publishes this folder from the branch `main`. The task does not commit or push.
+
+- Do not edit the pages in `docs/`. Change the layouts or `trackplan/web/` and run the task again.
+- If a layout cannot be drawn, the task stops and leaves `docs/` unchanged. Other errors are printed and shown on the page.
 
 ## Change the Python code
 
@@ -89,5 +100,7 @@ Run `mise run test` after every change. The tests use the supplied layouts and i
 | `trackplan/feeder.py` | resistance between feeder track and layout |
 | `trackplan/report.py` | text output of the commands |
 | `trackplan/inventory.py` | reads `.inventory` files, compares parts |
-| `trackplan/server.py` | web server, file watching, server-sent events |
-| `trackplan/web/` | view (SVG, no build step) |
+| `trackplan/site.py` | writes the static pages |
+| `trackplan/server.py` | local preview: web server, file watching, server-sent events |
+| `trackplan/web/` | view (SVG); `index.html` is the template of all pages, `live.js` is only used by the local preview |
+| `docs/` | generated pages for GitHub Pages |

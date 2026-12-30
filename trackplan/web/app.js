@@ -1,4 +1,4 @@
-// View only: receives the computed plan via SSE and draws it as SVG.
+// View only: draws the computed plan embedded in the page as SVG.
 
 import { placeLabels } from "./labels.js";
 import { renderSheet } from "./sheet.js";
@@ -20,10 +20,10 @@ const TRACK_TYPES = {
 };
 const FONT_SIZES = { article: 30, name: 32, note: 30 }; // mm
 
-let received = null; // plan as sent by the server
+let received = null; // plan as embedded in the page
 let plan = null; // the same as drawn, turned if selected
-let layout = new URLSearchParams(location.search).get("layout"); // file shown, relative to the folder
-let events = null;
+let page = null; // name of this page
+let layout = null; // file shown, relative to the folder
 let view = null; // visible area { x, y, width, height } in SVG coordinates
 let viewChanged = false; // true once the user has moved the visible area
 let selection = null; // ID of a structure node or track piece
@@ -600,7 +600,7 @@ svg.addEventListener("mousemove", (e) => {
 });
 svg.addEventListener("mouseleave", () => ($("tooltip").hidden = true));
 
-// --- Live connection --------------------------------------------------------
+// --- Data of the page ------------------------------------------------------
 
 function receive(data) {
   const first = !plan;
@@ -634,37 +634,23 @@ function turnView() {
 }
 
 /** Fill the layout menu. It is disabled if there is no choice. */
-function showLayouts({ current, layouts }) {
-  layout = current;
-  const entries = Object.entries(layouts);
-  if (!(current in layouts)) entries.push([current, "Missing"]);
-  $("layout").replaceChildren(...entries.map(([file, title]) => el("option", { value: file }, `${title} (${file})`)));
-  $("layout").value = current;
-  $("layout").disabled = entries.length < 2;
+function showLayouts(layouts) {
+  $("layout").replaceChildren(
+    ...layouts.map((l) => el("option", { value: l.page }, `${l.title} (${l.file})`)),
+  );
+  $("layout").value = page;
+  $("layout").disabled = layouts.length < 2;
 }
+$("layout").addEventListener("change", (e) => (location.href = encodeURIComponent(e.target.value)));
+// After going back, the browser shows the menu as it was left.
+addEventListener("pageshow", () => ($("layout").value = page));
 
-function switchLayout(file) {
-  layout = file;
-  history.replaceState(null, "", `?${new URLSearchParams({ layout })}`);
-  received = plan = signatures = selection = null;
-  hidden.clear();
-  connect();
-}
-$("layout").addEventListener("change", (e) => switchLayout(e.target.value));
-
-function connect() {
-  events?.close();
-  events = new EventSource(`/api/live${layout ? `?${new URLSearchParams({ layout })}` : ""}`);
-  events.addEventListener("layouts", (e) => showLayouts(JSON.parse(e.data)));
-  events.onmessage = (e) => {
-    receive(JSON.parse(e.data));
-    $("live").className = "";
-    $("live").textContent = `Updated ${new Date().toLocaleTimeString("en-GB")}`;
-  };
-  events.onerror = () => {
-    $("live").className = "disconnected";
-    $("live").textContent = "Disconnected";
-  };
+/** Show the data embedded in a page. */
+export function show(data) {
+  page = data.page;
+  layout = data.file;
+  showLayouts(data.layouts);
+  receive(data.plan);
 }
 
 for (const id of ["color", "show-legend", "articles", "names", "joints", "dimensions", "directions", "turned"]) {
@@ -719,4 +705,4 @@ new ResizeObserver(() => {
 }).observe(svg);
 
 applyOptions();
-connect();
+show(JSON.parse($("data").textContent));

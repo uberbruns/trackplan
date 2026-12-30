@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Track plan</title>
+  {{generator}}
+  <meta name="description" content="{{description}}">
+  <title>{{title}}</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="title">
-      <h1 id="title">Track plan</h1>
-      <p id="description"></p>
+      <h1 id="title">{{title}}</h1>
+      <p id="description">{{description}}</p>
     </div>
     <div class="toolbar">
       <label>Layout
@@ -37,7 +39,6 @@
       </div>
       <button id="fit" type="button" title="Show the whole plan" disabled>Fit</button>
       <button id="save" type="button" title="Save the whole plan as JPEG, 30 × 20 cm at 300 dpi" disabled>Save</button>
-      <span id="live" role="status">Connecting …</span>
       <button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true">Sidebar</button>
     </div>
   </header>
@@ -73,6 +74,7 @@
       </section>
     </aside>
   </main>
-  <script type="module" src="/app.js"></script>
+  <script type="application/json" id="data">{{data}}</script>
+  {{scripts}}
 </body>
 </html>

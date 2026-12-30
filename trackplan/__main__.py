@@ -22,7 +22,8 @@ from .report import (
     print_straights,
     print_topology,
 )
-from .server import LayoutLibrary, create_server
+from .server import create_server
+from .site import Site, find_layouts
 
 
 def main() -> int:
@@ -34,6 +35,12 @@ def main() -> int:
     view.add_argument("--port", type=int, default=8765)
     view.add_argument("--host", default="127.0.0.1")
     view.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    view.add_argument("--output", type=Path, help="folder for the generated pages, default: mise/tmp/webserver/<port>")
+
+    build = commands.add_parser("build", help="write the view as static HTML pages")
+    build.add_argument("file", type=Path, metavar="path", help=".track file, or folder for all its layouts")
+    build.add_argument("--output", type=Path, required=True, help="folder for the generated pages")
+    build.add_argument("--live", action="store_true", help="insert the code for live updates from the local preview")
 
     check = commands.add_parser("check", help="check a plan and print it as text (exit code 1 on errors)")
     check.add_argument("file", type=Path)
@@ -72,16 +79,16 @@ def main() -> int:
     parts = commands.add_parser("parts", help="list the articles of a track system")
     parts.add_argument("system", nargs="?", default="maerklin-c")
 
-    for command in (view, check):
-        folder = ", or against the matching one in a folder" if command is view else ""
+    for command in (view, build, check):
+        folder = ", or against the matching one in a folder" if command is not check else ""
         command.add_argument("--inventory", type=Path, help=f"check the parts against an .inventory file{folder}")
         command.add_argument("--max-size", type=_size, metavar="WxH", help="check the size in mm, e.g. 2400x1200")
 
     args = parser.parse_args()
     if args.command == "parts":
         return _parts(args.system)
-    folder_allowed = args.command == "view" or args.command in analyses
-    folders = {"file": folder_allowed, "inventory": args.command == "view"}
+    pages = args.command in ("view", "build")
+    folders = {"file": pages or args.command in analyses, "inventory": pages}
     for name in ("file", "layout", "inventory"):
         path = getattr(args, name, None)
         if path and not path.is_file() and not (folders.get(name) and path.is_dir()):
@@ -99,6 +106,8 @@ def main() -> int:
         plan = compute(args.file, args.inventory, args.max_size)
         print_check(plan, args.max_size)
         return 0 if plan.valid else 1
+    if args.command == "build":
+        return _build(args)
     return _view(args)
 
 
@@ -123,7 +132,7 @@ def _length(text: str) -> float:
 
 def _analyse(args: argparse.Namespace) -> int:
     """Answer a question for one layout or for every layout in a folder."""
-    files = [args.file / name for name in LayoutLibrary(args.file).layouts] if args.file.is_dir() else [args.file]
+    files = [args.file / name for name in find_layouts(args.file)] if args.file.is_dir() else [args.file]
     if not files:
         print(f"No .track file with a layout block found in {args.file}", file=sys.stderr)
         return 2
@@ -206,9 +215,29 @@ def _usable(plan: Plan, needs_stock: bool) -> bool:
     return False
 
 
-def _view(args: argparse.Namespace) -> int:
+def _build(args: argparse.Namespace) -> int:
     try:
-        server = create_server(args.file, args.host, args.port, args.inventory, args.max_size)
+        site = Site(args.file, args.inventory, args.max_size, args.live)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    broken = False
+    for name, state in site.states.items():
+        errors = [m["text"] for m in state.data["messages"] if m["severity"] == "error"]
+        broken |= state.broken
+        print(f"{name}: {f'{len(errors)} errors, first: {errors[0]}' if errors else 'no errors'}")
+    if broken:
+        print("Nothing written, not every layout can be drawn", file=sys.stderr)
+        return 1
+    site.write(args.output)
+    print(f"{len(site.layouts)} layouts -> {args.output}")
+    return 0
+
+
+def _view(args: argparse.Namespace) -> int:
+    output = args.output or Path("mise/tmp/webserver", str(args.port))
+    try:
+        server = create_server(args.file, args.host, args.port, output, args.inventory, args.max_size)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2

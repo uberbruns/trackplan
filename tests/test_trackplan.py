@@ -1,10 +1,12 @@
 import contextlib
 import io
 import json
+import re
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -17,7 +19,8 @@ from trackplan.feeder import _resistances, feeder_positions
 from trackplan.geometry import Pose
 from trackplan.inventory import load_inventory
 from trackplan.layout import compute
-from trackplan.server import PAGES, PlanWatcher, create_server
+from trackplan.server import create_server
+from trackplan.site import LayoutState, Site, page_names
 
 EXAMPLE = Path(__file__).parent.parent / "projects" / "schienenbus" / "layout.track"
 
@@ -44,6 +47,13 @@ class FileTestCase(unittest.TestCase):
 
     def end(self, plan, name="S"):
         return next(n.end for n in plan.content.nodes if n.name == name)
+
+    def run_command(self, *arguments):
+        output, errors = io.StringIO(), io.StringIO()
+        with mock.patch("sys.argv", ["trackplan", *map(str, arguments)]):
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                code = main()
+        return code, output.getvalue() + errors.getvalue()
 
     def assertPose(self, pose, x, y, heading, delta=0.3):
         self.assertAlmostEqual(pose.x, x, delta=delta)
@@ -117,10 +127,6 @@ class GeometryTest(FileTestCase):
             self.assertIn(f"  {kind}: [", types)
         plan = self.plan('layout "K" {\n system "maerklin-k"\n}\ntrack S {\n 2290\n 2200\n}')
         self.assertEqual([p["function"] for p in plan.to_dict()["pieces"]], ["feeder", None])
-
-    def test_server_delivers_all_files_of_the_view(self):
-        folder = EXAMPLE.parents[2] / "trackplan" / "web"
-        self.assertEqual({name for name, _ in PAGES.values()}, {p.name for p in folder.iterdir()})
 
     def test_k_track_inventory_uses_known_articles(self):
         inventory = load_inventory(EXAMPLE.parents[2] / "inventories" / "k-track.inventory")
@@ -325,13 +331,6 @@ class AnalysisTest(FileTestCase):
         inventory = self.write("3x 24188, 24172", "parts.inventory")
         plan = self.plan("track S {\n 2x 24188, 24094\n}", inventory_path=inventory)
         self.assertEqual(spare_parts(plan), Counter({"24188": 1, "24172": 1, "24094": -1}))
-
-    def run_command(self, *arguments):
-        output, errors = io.StringIO(), io.StringIO()
-        with mock.patch("sys.argv", ["trackplan", *map(str, arguments)]):
-            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-                code = main()
-        return code, output.getvalue() + errors.getvalue()
 
     def test_commands(self):
         projects, stock = EXAMPLE.parents[1], EXAMPLE.parents[2] / "inventories/k-track.inventory"
@@ -546,70 +545,72 @@ class BuildCheckTest(FileTestCase):
         self.assertIn("8.3 mm too wide, 10.0 mm too deep", self.texts(self.plan(source, max_size=(180, 30)))[0])
 
 
-class LiveTest(FileTestCase):
-    def test_changes_are_pushed_and_syntax_errors_keep_the_drawing(self):
-        path = self.write("track S {\n 24188\n}")
-        inventory = self.write("24188", "parts.inventory")
-        server = create_server(path, "127.0.0.1", 0, inventory)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
+def page_data(page):
+    """Data embedded in a page."""
+    return json.loads(page.split('<script type="application/json" id="data">')[1].split("</script>")[0])
 
-        with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/live", timeout=5) as stream:
 
-            def receive():
-                while not (line := stream.readline()).startswith(b"data: "):
-                    pass
-                return json.loads(line[6:])
-
-            self.assertEqual(receive()["layouts"], {"plan.track": "plan"})
-            self.assertEqual(len(receive()["pieces"]), 1)
-            time.sleep(0.05)
-            self.write("track S {\n 3x 24188\n}")
-            state = receive()
-            self.assertEqual(len(state["pieces"]), 3)
-            self.assertIn("Inventory lacks 2 x 24188", state["messages"][-1]["text"])
-            self.write("3x 24188", "parts.inventory")
-            self.assertEqual(receive()["partsList"][0]["available"], 3)
-            self.write("track S {\n 3x broken\n}")
-            state = receive()
-            self.assertTrue(state["syntaxError"])
-            self.assertEqual(len(state["pieces"]), 3)
-
-    def test_folder_offers_its_layouts(self):
+class SiteTest(FileTestCase):
+    def test_every_layout_gets_a_page(self):
         for folder in ("a", "b", ".hidden"):
             (self.folder / folder).mkdir()
-        self.write('layout "First" {\n}\ntrack S {\n 24188\n}', "a/one.track")
+        self.write('layout "First" {\n}\ntrack S {\n 24188\n}', "a/layout.track")
         self.write('layout "Second" {\n}\ntrack S {\n 2x 24188\n}', "b/two.track")
         self.write("module M {\n}", "b/module.track")
         self.write('layout "Hidden" {\n}', ".hidden/three.track")
-        server = create_server(self.folder, "127.0.0.1", 0)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
-        url = f"http://127.0.0.1:{server.server_port}/api"
+        files = Site(self.folder).files()
+        self.assertEqual({f for f in files if f.endswith(".html")}, {"index.html", "a.html", "b-two.html"})
+        self.assertEqual(files["index.html"], files["a.html"])
+        data = page_data(files["b-two.html"])
+        self.assertEqual((data["page"], data["file"], data["plan"]["title"]), ("b-two.html", "b/two.track", "Second"))
+        self.assertEqual(len(data["plan"]["pieces"]), 2)
+        self.assertEqual([entry["page"] for entry in data["layouts"]], ["a.html", "b-two.html"])
 
-        def get(path):
-            with urllib.request.urlopen(url + path, timeout=5) as response:
-                return json.load(response)
+    def test_page_names_are_unique(self):
+        names = page_names(["index.track", "a.track", "A/layout.track", "a-b.track", "a/b.track", "layout.track"])
+        self.assertEqual(
+            list(names.values()), ["index-2.html", "a.html", "A-2.html", "a-b.html", "a-b-2.html", "layout.html"]
+        )
 
-        self.assertEqual(get("/layouts"), {"a/one.track": "First", "b/two.track": "Second"})
-        self.assertEqual(get("/plan?layout=b/two.track")["title"], "Second")
-        # Only listed files are served, everything else falls back to the first layout.
-        for name in ("../secret.track", "b/module.track", "/etc/hosts"):
-            self.assertEqual(get(f"/plan?layout={name}")["title"], "First")
+    def test_texts_cannot_break_the_page(self):
+        text = "</script><b> & {{data}}"
+        page = Site(self.write(f'layout "{text}" {{\n}}\ntrack S {{\n 24188\n}}')).files()["plan.html"]
+        self.assertEqual(page_data(page)["plan"]["title"], text)
+        self.assertIn("<title>&lt;/script&gt;&lt;b&gt; &amp; {{data}}</title>", page)
+        self.assertEqual(page.count("</script>"), 2)
 
-        with urllib.request.urlopen(f"{url}/live?layout=b/two.track", timeout=5) as stream:
+    def test_live_code_only_on_request(self):
+        path = self.write("track S {\n 24188\n}")
+        static, live = Site(path).files(), Site(path, live=True).files()
+        self.assertEqual(set(live) - set(static), {"live.js"})
+        self.assertIn('src="live.js"', live["index.html"])
+        for name, content in static.items():
+            self.assertNotIn("live.js", content, name)
+            self.assertNotIn("EventSource", content, name)
+        folder = EXAMPLE.parents[2] / "trackplan" / "web"
+        self.assertEqual(set(live) - {"plan.html"}, {p.name for p in folder.iterdir()})
 
-            def receive(prefix):
-                while not (line := stream.readline()).startswith(prefix):
-                    pass
-                return json.loads(line[6:])
+    def test_pages_work_in_a_subfolder(self):
+        files = Site(self.write("track S {\n 24188\n}"), live=True).files()
+        links = re.findall(r'(?:src|href)="([^"]*)"', files["index.html"])
+        self.assertEqual({link for link in links if not link.startswith("data:")} - set(files), set())
 
-            self.assertEqual(receive(b"data: ")["current"], "b/two.track")
-            self.assertEqual(len(receive(b"data: ")["pieces"]), 2)
-            self.write('layout "Third" {\n}', "a/new.track")
-            self.assertIn("a/new.track", receive(b"data: ")["layouts"])
+    def test_build_removes_only_its_own_old_pages(self):
+        self.write('layout "One" {\n}', "one.track")
+        second = self.write('layout "Two" {\n}', "two.track")
+        output = self.folder / "output"
+        self.assertEqual(self.run_command("build", self.folder, "--output", output)[0], 0)
+        self.write("<html></html>", "output/own.html")
+        second.unlink()
+        self.assertEqual(self.run_command("build", self.folder, "--output", output)[0], 0)
+        self.assertEqual({p.name for p in output.glob("*.html")}, {"index.html", "one.html", "own.html"})
+
+    def test_build_does_not_publish_broken_layouts(self):
+        output = self.folder / "output"
+        code, text = self.run_command("build", self.write("track S {\n 24188"), "--output", output)
+        self.assertEqual(code, 1)
+        self.assertIn("Nothing written", text)
+        self.assertFalse(output.exists())
 
     def test_inventory_folder_selects_by_track_system(self):
         stock = self.folder / "stock"
@@ -618,19 +619,83 @@ class LiveTest(FileTestCase):
         self.write('inventory "K" {\n system "maerklin-k"\n}\n2200', "stock/k.inventory")
         c = self.write('layout "C" {\n}\ntrack S {\n 24188\n}', "c.track")
         k = self.write('layout "K" {\n system "maerklin-k"\n}\ntrack S {\n 2200\n}', "k.track")
-        condition = threading.Condition()
-        watcher = PlanWatcher(c, condition, stock)
-        self.assertEqual(json.loads(watcher.data)["remainingStock"][0]["count"], 2)
-        self.assertEqual(json.loads(PlanWatcher(k, condition, stock).data)["inventory"], "K")
+        state = LayoutState(c, stock)
+        self.assertEqual(state.data["remainingStock"][0]["count"], 2)
+        self.assertEqual(LayoutState(k, stock).data["inventory"], "K")
+        self.assertFalse(state.refresh())
         (stock / "c.inventory").unlink()
-        watcher.poll()
-        data = json.loads(watcher.data)
-        self.assertIsNone(data["remainingStock"])
-        self.assertEqual(data["messages"], [m for m in data["messages"] if m["severity"] != "error"])
+        self.assertTrue(state.refresh())
+        self.assertIsNone(state.data["remainingStock"])
+        self.assertEqual([m for m in state.data["messages"] if m["severity"] == "error"], [])
 
     def test_folder_without_layouts(self):
         with self.assertRaisesRegex(ValueError, "No .track file"):
-            create_server(self.folder, "127.0.0.1", 0)
+            Site(self.folder)
+
+
+class LiveTest(FileTestCase):
+    def start(self, path, inventory=None):
+        """Address of a running preview and a function that waits for the next event."""
+        output = self.folder / "output"
+        server = create_server(path, "127.0.0.1", 0, output, inventory)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_port}"
+        stream = urllib.request.urlopen(f"{url}/live", timeout=5)
+        self.addCleanup(stream.close)
+
+        def changed():
+            while not stream.readline().startswith(b"data: "):
+                pass
+
+        changed()
+        time.sleep(0.05)
+        return url, changed
+
+    def get(self, url):
+        with urllib.request.urlopen(url, timeout=5) as response:
+            return response.read().decode()
+
+    def test_changes_are_announced_and_syntax_errors_keep_the_drawing(self):
+        self.write("track S {\n 24188\n}")
+        url, changed = self.start(self.folder / "plan.track", self.write("24188", "parts.inventory"))
+        self.assertEqual(len(page_data(self.get(url))["plan"]["pieces"]), 1)
+
+        def after(content, name="plan.track"):
+            self.write(content, name)
+            changed()
+            return page_data(self.get(f"{url}/plan.html"))["plan"]
+
+        plan = after("track S {\n 3x 24188\n}")
+        self.assertEqual(len(plan["pieces"]), 3)
+        self.assertIn("Inventory lacks 2 x 24188", plan["messages"][-1]["text"])
+        self.assertEqual(after("3x 24188", "parts.inventory")["partsList"][0]["available"], 3)
+        plan = after("track S {\n 3x broken\n}")
+        self.assertTrue(plan["syntaxError"])
+        self.assertEqual(len(plan["pieces"]), 3)
+
+    def test_added_and_removed_layouts(self):
+        self.write('layout "First" {\n}', "one.track")
+        with mock.patch("trackplan.server.SCAN_SECONDS", 0.1):
+            url, changed = self.start(self.folder)
+            new = self.write('layout "Second" {\n}', "two.track")
+            changed()
+            self.assertEqual(len(page_data(self.get(f"{url}/one.html"))["layouts"]), 2)
+            self.get(f"{url}/two.html")
+            new.unlink()
+            changed()
+            while (self.folder / "output" / "two.html").exists():
+                changed()
+        with self.assertRaises(urllib.error.HTTPError):
+            self.get(f"{url}/two.html")
+
+    def test_only_generated_files_are_served(self):
+        self.write("secret", "secret.txt")
+        url, _ = self.start(self.write("track S {\n 24188\n}"))
+        for path in ("/../secret.txt", "/%2e%2e/secret.txt", "/../plan.track"):
+            with self.subTest(path), self.assertRaises(urllib.error.HTTPError):
+                self.get(url + path)
 
 
 if __name__ == "__main__":

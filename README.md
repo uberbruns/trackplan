@@ -99,6 +99,16 @@ Next to the drawing, the view has a sidebar with four sections:
 
 The drawing itself is configured in the "View" menu. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. For use during construction, "Save" exports the drawing as a JPEG in print quality.
 
+## Publish the layouts
+
+The view consists of static HTML pages, one for each layout, so it can also be published without a server. The following command writes the pages to the folder `docs/`, from which GitHub Pages can serve them once the changes are pushed:
+
+```bash
+mise run deploy
+```
+
+The layouts in this repository are available at <https://uberbruns.github.io/trackplan/>.
+
 ## Layouts in this repository
 
 If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other nine use K Track and can each be built from the included inventory.

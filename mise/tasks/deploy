@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Write the static pages for GitHub Pages into docs/"
+#USAGE arg "<path>" help="Layout file, or a folder for all its layouts" default="projects"
+#USAGE flag "--inventory <inventory>" help="Check the parts against an .inventory file, or against the one in a folder that matches the track system" default="inventories"
+set -euo pipefail
+
+# Built in a separate folder first, so that a failed build leaves docs/ as it is.
+site=mise/tmp/deploy
+rm -rf "$site"
+python -m trackplan build "${usage_path?}" --output "$site" ${usage_inventory:+--inventory "$usage_inventory"}
+
+mkdir -p docs
+# Removes pages of deleted layouts. Other files in docs/, such as CNAME, stay.
+grep -lsF '<meta name="generator" content="Trackplan">' docs/*.html | while read -r page; do rm "$page"; done || true
+cp "$site"/* docs/
+touch docs/.nojekyll # GitHub Pages delivers the files unchanged
+echo "docs/ is up to date. Commit and push it to publish the pages."
