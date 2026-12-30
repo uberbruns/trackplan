@@ -6,7 +6,7 @@ The work is divided between an AI agent and a set of tools. The agent decides wh
 
 ![Sputnik layout: three nested circles that form one continuous line, with article numbers and colors by module](images/sputnik.jpg)
 
-*[Sputnik](projects/sputnik/layout.track), one of the included layouts*
+*[Sputnik](projects/sputnik/layout.track), one of the included layouts. All of them can be explored online at [uberbruns.github.io/trackplan](https://uberbruns.github.io/trackplan).*
 
 > [!NOTE]
 > This tool was built with AI assistance for personal use. It does what it needs to do, but is not meant to be production-grade quality (whatever this may mean).
@@ -106,8 +106,6 @@ The view consists of static HTML pages, one for each layout, so it can also be p
 ```bash
 mise run deploy
 ```
-
-The layouts in this repository are available at <https://uberbruns.github.io/trackplan/>.
 
 ## Layouts in this repository
 
