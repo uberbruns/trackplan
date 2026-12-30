@@ -109,7 +109,7 @@ mise run deploy
 
 ## Layouts in this repository
 
-If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other ten use K Track and can each be built from the included inventory.
+If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other eleven use K Track and can each be built from the included inventory.
 
 | Layout | Idea |
 |---|---|
@@ -124,6 +124,7 @@ If you want to read a layout file, Schienenbus is the easiest one to start with.
 | [Rollschuhdisco](projects/rollschuhdisco/layout.track) | Lying figure 8 inside an oval |
 | [Kassette](projects/kassette/layout.track) | Two rings side by side with a third one around both |
 | [Tonband](projects/tonband/layout.track) | Variant of Kassette with a passing loop |
+| [Discjockey](projects/discjockey/layout.track) | Two rings that also run as a lying figure 8, with a third ring around both |
 
 ## Documentation
 
