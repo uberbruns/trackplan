@@ -1,6 +1,6 @@
 # Trackplan
 
-Every year, I set up my model railway in the basement for the kids in the family. When a layout is planned by hand, it often becomes apparent only during construction that the track does not fit together or that pieces are missing. Trackplan moves this verification to the planning stage. It supports the design of varied layouts and checks for each of them whether it can be built from the available track.
+Every year, I set up my model railway in the basement for the kids in the family. When a track is built ad hoc, it often becomes apparent only during construction that the track does not fit together or that pieces are missing. Trackplan moves this verification to the planning stage. It supports the design of varied layouts and checks for each of them whether it can be built from the available track.
 
 The work is divided between an AI agent and a set of tools. The agent decides which piece follows which and writes the layout down as text, while the tools compute all positions and check the geometry, the board size and the required pieces. The result is shown in a live view in the browser:
 
