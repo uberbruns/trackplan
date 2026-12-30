@@ -109,7 +109,7 @@ mise run deploy
 
 ## Layouts in this repository
 
-If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other nine use K Track and can each be built from the included inventory.
+If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other ten use K Track and can each be built from the included inventory.
 
 | Layout | Idea |
 |---|---|
@@ -117,6 +117,7 @@ If you want to read a layout file, Schienenbus is the easiest one to start with.
 | [Schmugglerhafen](projects/schmugglerhafen/layout.track) | Two ovals with a station and a harbour line |
 | [Strandbad](projects/strandbad/layout.track) | Oval with a station and a second line around a lake |
 | [Stahlwerk](projects/stahlwerk/layout.track) | Double-track main line around a freight yard |
+| [Stahlwerk 2](projects/stahlwerk_2/layout.track) | Variant of Stahlwerk with a diagonal reversing line through the freight yard |
 | [Schokoladenfabrik](projects/schokoladenfabrik/layout.track) | Oval with two factories and a reversing line |
 | [Doppelagent](projects/doppelagent/layout.track) | Two ovals with a diagonal reversing line |
 | [Sputnik](projects/sputnik/layout.track) | Three nested circles that form one continuous line |

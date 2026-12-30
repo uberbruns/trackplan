@@ -1,0 +1,32 @@
+## Freight yard with two tracks, entered from the east. The diagonal line of the
+## rolling mill joins at the double slip.
+module Güterbahnhof {
+
+  ## Lead and outer yard track.
+  track Gleis1 {
+    2x 2207
+    F1: 2260 b1>b2             ## Joins the lead, the link to the main line and the diagonal
+    G1: 22716                  ## Access to the inner yard track
+    2x 2207
+    2x 2231 right
+    2232 right
+    2234 right
+    2200
+    7391                       ## Buffer stop
+  }
+
+  ## Inner yard track.
+  track Gleis2 {
+    from G1.diverging
+    2274 left                  # Matching curve, back parallel to the first track
+    2x 2221 right
+    2232 right
+    2234 right
+    2x 2200
+    7391                       ## Buffer stop
+  }
+
+  port lead = Gleis1.start
+  port link = F1.a1
+  port diagonal = F1.a2
+}
