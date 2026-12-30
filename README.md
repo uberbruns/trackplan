@@ -1,8 +1,8 @@
 # Trackplan
 
-Every year, I set up my model railway in the basement for the kids in the family. Few things spoil the mood as quickly as a promising plan that turns out not to fit halfway through construction. Trackplan is meant to prevent that: it helps to find layouts that are fun to run trains on, and it makes sure that each of them can be built from the available track.
+Every year, I set up my model railway in the basement for the kids in the family. When a layout is planned by hand, it often becomes apparent only during construction that the track does not fit together or that pieces are missing. Trackplan moves this verification to the planning stage. It supports the design of varied layouts and checks for each of them whether it can be built from the available track.
 
-What makes this difficult is the track itself. It comes in prefabricated pieces with fixed lengths and radii, and a layout has to close geometrically, fit on the board and get by with the pieces at hand. Trackplan therefore splits the task: an AI agent decides which piece follows which and writes the layout down as text, while the tools compute all positions and check these constraints. A live view in the browser shows the result:
+The work is divided between an AI agent and a set of tools. The agent decides which piece follows which and writes the layout down as text, while the tools compute all positions and check the geometry, the board size and the required pieces. The result is shown in a live view in the browser:
 
 ![Sputnik layout: three nested circles that form one continuous line, with article numbers and colors by module](images/sputnik.jpg)
 
@@ -13,7 +13,7 @@ What makes this difficult is the track itself. It comes in prefabricated pieces 
 
 ## How it works
 
-Everything starts with an **inventory**, which lists the available track by quantity and manufacturer's article number:
+Everything starts with an **inventory**, which lists the available track by quantity and article number:
 
 ```
 15x 2231           # R2 30°
@@ -21,7 +21,7 @@ Everything starts with an **inventory**, which lists the available track by quan
 17x 2200           # 180 mm
 ```
 
-A **layout** then declares how these pieces connect. The following one is an oval with a siding, a side track that ends at a buffer stop:
+A **layout** then declares how these pieces connect. The following example describes an oval with a siding:
 
 ```
 ## Oval with one siding on the inside.
@@ -50,7 +50,7 @@ track Siding {
 
 Apart from the board size, only the starting point has coordinates, because all other positions follow from the geometry of the pieces. The name `W` identifies the turnout where the siding branches off. Larger layouts can be split into modules.
 
-Whether a layout can be built is decided by the **check**. It validates geometry, board size and inventory, and it reports gaps, tracks that are too close together and missing pieces. If the oval used the tighter curve 2221, for example, it would need more of them than the inventory contains:
+The **check** determines whether a layout can be built. It validates geometry, board size and inventory, and it reports gaps, tracks that are too close together and missing pieces. If the oval used the tighter curve 2221, for example, it would need more of them than the inventory contains:
 
 ```
 error: Inventory lacks 4 x 2221 (Curve R1 30°): 12 needed, 8 available
@@ -97,7 +97,7 @@ Next to the drawing, the view has a sidebar with four sections:
 | Parts list | Required pieces compared with the inventory |
 | Remaining stock | Pieces the layout does not use |
 
-The drawing itself is configured in the "View" menu. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. To take the drawing to the board, "Save" exports it as a JPEG in print quality.
+The drawing itself is configured in the "View" menu. Colors by track type or module help when comparing designs, while article numbers and joints are meant for building. For use during construction, "Save" exports the drawing as a JPEG in print quality.
 
 ## Layouts in this repository
 
@@ -109,8 +109,8 @@ If you want to read a layout file, Schienenbus is the easiest one to start with.
 | [Schmugglerhafen](projects/schmugglerhafen/layout.track) | Two ovals with a station and a harbour line |
 | [Strandbad](projects/strandbad/layout.track) | Oval with a station and a second line around a lake |
 | [Stahlwerk](projects/stahlwerk/layout.track) | Double-track main line around a freight yard |
-| [Schokoladenfabrik](projects/schokoladenfabrik/layout.track) | Oval with two factories and a line that reverses the direction of travel |
-| [Doppelagent](projects/doppelagent/layout.track) | Two ovals with a diagonal that reverses the direction of travel |
+| [Schokoladenfabrik](projects/schokoladenfabrik/layout.track) | Oval with two factories and a reversing line |
+| [Doppelagent](projects/doppelagent/layout.track) | Two ovals with a diagonal reversing line |
 | [Sputnik](projects/sputnik/layout.track) | Three nested circles that form one continuous line |
 | [Rollschuhdisco](projects/rollschuhdisco/layout.track) | Lying figure 8 inside an oval |
 | [Kassette](projects/kassette/layout.track) | Two rings side by side with a third one around both |
