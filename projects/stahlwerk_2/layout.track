@@ -1,6 +1,6 @@
 ## Variant of Stahlwerk with a diagonal line in place of the siding to the
-## rolling mill. It crosses the inner oval from the north-west to the freight
-## yard and turns clockwise trains to counterclockwise running.
+## rolling mill. It crosses the inner oval from the north-east to the freight
+## yard and turns counterclockwise trains to clockwise running.
 ## Three sidings, all with a buffer stop.
 ## Built only from the pieces in inventories/k-track.inventory.
 layout "Stahlwerk 2" {
@@ -12,26 +12,26 @@ layout "Stahlwerk 2" {
 import "modules/abzweigbogen.track"
 import "modules/gueterbahnhof.track"
 
-## Outer oval, counterclockwise.
+## Outer oval, clockwise.
 track Außenstrecke {
-  start (637.4, 61.7)
-  C1: 2262                     ## Crossover, outer track
+  start (1962.6, 61.7) heading 180
+  C1: 2266                     ## Crossover, outer track
   3x 2200, 2293, 3x 2200
-  3x 2241 left
+  3x 2241 right
   2206
-  3x 2241 left
-  B1: 22715                    ## Access to the waiting siding
+  3x 2241 right
+  B1: 22716                    ## Access to the waiting siding
   2200, 2207, 2200, 2202, 2206, 2207, 2200
-  3x 2241 left
+  3x 2241 right
   2206
-  3x 2241 left
+  3x 2241 right
   to Außenstrecke.start
 }
 
-## Siding between the two ovals, entered counterclockwise from the outer oval.
+## Siding between the two ovals, entered clockwise from the outer oval.
 track Wartegleis {
   from B1.diverging
-  2274 right                   # Matching curve, back parallel to the ovals
+  2274 left                    # Matching curve, back parallel to the ovals
   5x 2206
   7391                         ## Buffer stop
 }
@@ -39,39 +39,39 @@ track Wartegleis {
 ## Leads from the outer to the inner track.
 track Gleiswechsel {
   from C1.diverging
-  C2: 2262 diverging>entry     ## Crossover, inner track
+  C2: 2266 diverging>entry     ## Crossover, inner track
 }
 
 ## Inner oval, south side.
 track InnenSüd {
   from C2.entry
   2290, 2202, 2209, 2203, 2206, 2200    # Feeder track, short way to every part of the layout
-  Y1: 2266 through>entry       ## Direct access to the yard and the diagonal
+  Y1: 2262 through>entry       ## Direct access to the yard and the diagonal
 }
 
-## Inner oval, clockwise from the crossover to the junction.
+## Inner oval, counterclockwise from the crossover to the junction.
 track InnenNord {
   from C2.through
-  3x 2231 right
+  3x 2231 left
   2207, 2201
-  3x 2231 right
-  R1: 2266                     ## North end of the diagonal
+  3x 2231 left
+  R1: 2262                     ## North end of the diagonal
   2200, 2208, 2209, 2200, 2293, 2207, 2200
 }
 
 place Abzweigung = Abzweigbogen.entry at InnenNord.end
 
-track InnenOst {
+track InnenWest {
   from Abzweigung.main
   2207, 2201
-  3x 2231 right
+  3x 2231 left
   to Y1.entry
 }
 
 track Zufahrt {
   from Abzweigung.branch
   2202, 2207, 2202
-  3x 2221 right
+  3x 2221 left
 }
 
 place Güterhof = Güterbahnhof.lead at Zufahrt.end
@@ -83,15 +83,15 @@ track Verbindungsgleis {
 }
 
 ## Line past the rolling mill, from the inner oval to the freight yard. A
-## clockwise train continues straight through the double slip onto the inner
-## oval, or curved into the lead, and runs counterclockwise from there.
+## counterclockwise train continues straight through the double slip onto the
+## inner oval, or curved into the lead, and runs clockwise from there.
 track Diagonale {
   from R1.diverging
-  2221 right
-  2231 right
+  2221 left
+  2231 left
   2208, 2200, 2208
-  2x 2231 left
+  2x 2231 right
   to Güterhof.diagonal
 }
 
-note "Stahlwerk" at (1750, 760)
+note "Stahlwerk" at (850, 760)

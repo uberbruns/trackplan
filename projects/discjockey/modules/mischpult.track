@@ -1,37 +1,37 @@
 ## Centre between the two platters. The double slip and the two turnouts decide
 ## how the platters are linked.
-## Two circles: X curved, L1 and L2 curved. The left circle runs around the
-## slip and the right circle uses its curved route, so both stay clear of each
+## Two circles: X curved, R1 and R2 curved. The right circle runs around the
+## slip and the left circle uses its curved route, so both stay clear of each
 ## other.
-## Lying figure 8: X, L1 and L2 straight. Trains cross from one platter to the
+## Lying figure 8: X, R1 and R2 straight. Trains cross from one platter to the
 ## other in every round.
 module Mischpult {
 
   ## South to north through the slip.
   track Kreuzung {
     start (0, 0) heading 90
-    X: 2260 a1>a2              ## Crossing of the figure 8, curved for the right circle
+    X: 2260 b1>b2              ## Crossing of the figure 8, curved for the left circle
   }
 
-  track Südwest {
-    from X.a1
-    L1: 2262 through>entry     ## Slip or bypass, south end
+  track Südost {
+    from X.b1
+    R1: 2266 through>entry     ## Slip or bypass, south end
   }
 
-  track Nordwest {
-    from X.b2
-    L2: 2266 through>entry     ## Slip or bypass, north end
+  track Nordost {
+    from X.a2
+    R2: 2262 through>entry     ## Slip or bypass, north end
   }
 
-  ## Bypass around the slip for the left circle.
+  ## Bypass around the slip for the right circle.
   track Umfahrung {
-    from L1.diverging
-    2232 right
-    to L2.diverging
+    from R1.diverging
+    2232 left
+    to R2.diverging
   }
 
-  port left_top = L2.entry
-  port left_bottom = L1.entry
-  port right_top = X.a2
-  port right_bottom = X.b1
+  port right_top = R2.entry
+  port right_bottom = R1.entry
+  port left_top = X.b2
+  port left_bottom = X.a1
 }

@@ -1,19 +1,19 @@
-## Links the outer ring with an inner ring. Clockwise trains go from the outer
-## ring onto the inner ring or straight on to the siding inside it.
+## Links the outer ring with an inner ring. Counterclockwise trains go from the
+## outer ring onto the inner ring or straight on to the siding inside it.
 module Einfahrt {
 
   track Außen {
-    A: 2266 through>entry      ## On the outer ring
+    A: 2262 through>entry      ## On the outer ring
   }
 
   track Innen {
     from A.diverging
-    B: 2260 a1>a2              ## Double slip on the inner ring
+    B: 2260 b1>b2              ## Double slip on the inner ring
   }
 
   port outer_in = A.through
   port outer_out = A.entry
-  port ring_in = B.b2
-  port ring_out = B.b1
-  port siding = B.a2
+  port ring_in = B.a2
+  port ring_out = B.a1
+  port siding = B.b2
 }

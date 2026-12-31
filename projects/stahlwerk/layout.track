@@ -11,79 +11,79 @@ layout "Stahlwerk" {
 import "modules/abzweigbogen.track"
 import "modules/gueterbahnhof.track"
 
-## Outer oval, counterclockwise.
+## Outer oval, clockwise.
 track Außenstrecke {
-  start (637.4, 61.7)
-  C1: 2262                     ## Crossover, outer track
+  start (1962.6, 61.7) heading 180
+  C1: 2266                     ## Crossover, outer track
   2x 2209, 4x 2200
-  3x 2241 left
+  3x 2241 right
   2206
-  3x 2241 left
-  B1: 22715                    ## East end of the passing loop
+  3x 2241 right
+  B1: 22716                    ## West end of the passing loop
   2x 2200, 2201, 2x 2206
-  N1: 22716 through>entry      ## West end of the passing loop
+  N1: 22715 through>entry      ## East end of the passing loop
   2202, 2293
-  3x 2241 left
+  3x 2241 right
   2206
-  3x 2241 left
+  3x 2241 right
   to Außenstrecke.start
 }
 
 ## Passing loop between the two ovals.
 track Überholgleis {
   from B1.diverging
-  2274 right                   # Matching curve, back parallel to the ovals
+  2274 left                    # Matching curve, back parallel to the ovals
   2x 2206
-  2274 right
+  2274 left
   to N1.diverging
 }
 
 ## Leads from the outer to the inner track.
 track Gleiswechsel {
   from C1.diverging
-  C2: 2262 diverging>entry     ## Crossover, inner track
+  C2: 2266 diverging>entry     ## Crossover, inner track
 }
 
 ## Inner oval, south side.
 track InnenSüd {
   from C2.entry
   2x 2200, 2290, 2x 2207    # Feeder track, short way to every part of the layout
-  Y1: 2266 through>entry       ## Direct access to the yard
+  Y1: 2262 through>entry       ## Direct access to the yard
 }
 
-## Inner oval, clockwise from the crossover to the junction.
+## Inner oval, counterclockwise from the crossover to the junction.
 track InnenNord {
   from C2.through
-  3x 2231 right
+  3x 2231 left
   2202, 2207, 2202
-  3x 2231 right
-  R1: 2266                     ## Access to the rolling mill
+  3x 2231 left
+  R1: 2262                     ## Access to the rolling mill
   3x 2200, 2206, 2x 2207
 }
 
-## Siding to the rolling mill, entered clockwise from the inner oval.
+## Siding to the rolling mill, entered counterclockwise from the inner oval.
 track Walzwerk {
   from R1.diverging
-  2x 2221 right
-  2231 left
-  2x 2234 left                 # Turns away from the freight yard
+  2x 2221 left
+  2231 right
+  2x 2234 right                # Turns away from the freight yard
   2208, 2200, 2208, 2200
   7391                         ## Buffer stop
 }
 
 place Abzweigung = Abzweigbogen.entry at InnenNord.end
 
-track InnenOst {
+track InnenWest {
   from Abzweigung.main
   2x 2203, 2207, 2203
-  3x 2231 right
+  3x 2231 left
   to Y1.entry
 }
 
 track Zufahrt {
   from Abzweigung.branch
   2201, 2207
-  3x 2221 right
+  3x 2221 left
 }
 
 place Güterhof = Güterbahnhof.lead at Zufahrt.end
@@ -94,4 +94,4 @@ track Verbindungsgleis {
   to Güterhof.link
 }
 
-note "Stahlwerk" at (900, 700)
+note "Stahlwerk" at (1700, 700)

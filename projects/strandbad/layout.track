@@ -10,71 +10,71 @@ layout "Strandbad" {
 import "modules/seebahnhof.track"
 import "modules/abzweigbogen.track"
 
-place Bahnhof = Seebahnhof at (589.7, 68.1)
+place Bahnhof = Seebahnhof at (2010.3, 68.1) rotation 180
 
-## Main line, counterclockwise from the station.
+## Main line, clockwise from the station.
 track Hauptstrecke {
-  from Bahnhof.east
-  3x 2241 left
+  from Bahnhof.west
+  3x 2241 right
   2207
-  3x 2241 left
+  3x 2241 right
   2209, 2206, 2207
-  N1: 22716 through>entry      ## The relief line joins here
+  N1: 22715 through>entry      ## The relief line joins here
   2206, 2201, 2206
-  B1: 22715                    ## The west line leaves here
-  3x 2241 left
+  B1: 22716                    ## The east line leaves here
+  3x 2241 right
   2207
-  3x 2241 left
-  to Bahnhof.west
+  3x 2241 right
+  to Bahnhof.east
 }
 
 ## Second route from station track 2 to the north side.
 ## Lets a train leave the station while the main line is occupied.
 track Entlastungsgleis {
   from Bahnhof.relief
-  3x 2231 left
+  3x 2231 right
   2207
-  3x 2231 left
-  Q1: 2266 through>entry       ## Access to the quay siding
+  3x 2231 right
+  Q1: 2262 through>entry       ## Access to the quay siding
   2202
-  2274 right                   # Matching curve of N1, parallel to the main line until here
+  2274 left                    # Matching curve of N1, parallel to the main line until here
   2203
   to N1.diverging
 }
 
-## Second route from station track 2 to the west, clockwise from the station.
-track Weststrecke {
-  from Bahnhof.west_line
+## Second route from station track 2 to the east, counterclockwise from the station.
+track Oststrecke {
+  from Bahnhof.east_line
   2290, 2208, 2206    # Feeder track, short way to every part of the layout
 }
 
-place Westbogen = Abzweigbogen.entry at Weststrecke.end
+place Ostbogen = Abzweigbogen.entry at Oststrecke.end
 
-track Westrückführung {
-  from Westbogen.main
+track Ostrückführung {
+  from Ostbogen.main
   2208, 2207
-  2x 2231 right
+  2x 2231 left
   2203
-  2x 2234 right
+  2x 2234 left
   to B1.diverging
 }
 
-## Siding along the west and north shore, entered from the station.
+## Siding along the east and north shore, entered from the station.
 track Bootshausgleis {
-  from Westbogen.branch
-  3x 2221 right
+  from Ostbogen.branch
+  3x 2221 left
   6x 2200, 2x 2207
   7391                         ## Buffer stop
 }
 
-## Siding on the east shore, entered from the north end of the relief line.
+## Siding on the west shore, entered from the north end of the relief line.
 track Kaigleis {
   from Q1.diverging
-  3x 2221 right
-  2231 right
+  3x 2221 left
+  2231 left
   2x 2200
   7391                         ## Buffer stop
 }
 
 note "Strandbad" at (1300, 197)
-note "See" at (1150, 750)
+note "See" at (1450, 750)

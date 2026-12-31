@@ -3,9 +3,9 @@
 ## and one lying figure 8.
 ## With two circles, three trains can run at the same time: one on each platter
 ## and one on the outer ring.
-## Clockwise trains enter either platter from the outer ring. If they change to
-## the other platter in the centre, they return to the outer ring
-## counterclockwise.
+## Counterclockwise trains enter either platter from the outer ring. If they
+## change to the other platter in the centre, they return to the outer ring
+## clockwise.
 ## Combines the rings of Kassette with the figure 8 of Rollschuhdisco.
 ## Built only from the pieces in inventories/k-track.inventory.
 layout "Discjockey" {
@@ -16,105 +16,105 @@ layout "Discjockey" {
 
 import "modules/mischpult.track"
 
-place Mischpult = Mischpult at (1264.5, 655.3)
+place Mischpult = Mischpult at (1335.5, 655.3)
 
-# --- Platters, counterclockwise ---
-
-track LinkerTeller {
-  from Mischpult.left_top
-  2203
-  2x 2221 left
-  2234 left
-  2206
-  3x 2231 left
-  2201, 2200
-  2x 2231 left
-  G: 2269 outer>entry          ## Access to the siding inside the platter
-  2202, 2207
-  W: 2262 entry>diverging      ## South link, straight on
-  2x 2221 left
-  2234 left
-  to Mischpult.left_bottom
-}
+# --- Platters, clockwise ---
 
 track RechterTeller {
-  from Mischpult.right_bottom
+  from Mischpult.right_top
+  2203
+  2x 2221 right
+  2234 right
+  2206
+  3x 2231 right
+  2201, 2200
+  2x 2231 right
+  G: 2268 outer>entry          ## Access to the siding inside the platter
+  2202, 2207
+  W: 2266 entry>diverging      ## South link, straight on
+  2x 2221 right
+  2234 right
+  to Mischpult.right_bottom
+}
+
+track LinkerTeller {
+  from Mischpult.left_bottom
   2204, 2207
-  2x 2221 left
-  2x 2235 left
+  2x 2221 right
+  2x 2235 right
   2x 2206
-  3x 2231 left
+  3x 2231 right
   2207
-  3x 2231 left
+  3x 2231 right
   2203
-  D: 2260 b2>b1                ## North link on the outside, siding on the inside
+  D: 2260 a2>a1                ## North link on the outside, siding on the inside
   2207
-  3x 2231 left
+  3x 2231 right
   2203
-  to Mischpult.right_top
+  to Mischpult.left_top
 }
 
 # --- Links to the outer ring ---
 
-## Between the right platter and the outer ring.
+## Between the left platter and the outer ring.
 track NordVerbindung {
-  from D.a1
-  A: 2266 diverging>entry      ## On the outer ring
+  from D.b1
+  A: 2262 diverging>entry      ## On the outer ring
 }
 
-## Between the left platter and the outer ring.
+## Between the right platter and the outer ring.
 track SüdVerbindung {
   from W.through
-  2274 right                   # Matching curve for the wide turnout
+  2274 left                    # Matching curve for the wide turnout
   to B.diverging
 }
 
-# --- Outer ring, counterclockwise from the north link ---
+# --- Outer ring, clockwise from the north link ---
 
 track Außenring {
   from A.entry
-  N: 22715                     ## Access to the north siding
+  N: 22716                     ## Access to the north siding
   2206, 3x 2200, 2206
-  3x 2241 left
+  3x 2241 right
   2200
-  3x 2241 left
+  3x 2241 right
   2200, 3x 2206
-  B: 22716 through>entry       ## South link
+  B: 22715 through>entry       ## South link
   2290, 2200, 2207             # Feeder track, short way to every part of the layout
-  3x 2241 left
+  3x 2241 right
   2200
-  3x 2241 left
+  3x 2241 right
   2207
   to A.through
 }
 
 # --- Sidings ---
 
-## Siding between the outer ring and the left platter, entered counterclockwise
-## from the outer ring.
+## Siding between the outer ring and the right platter, entered clockwise from
+## the outer ring.
 track StumpfgleisNord {
   from N.diverging
-  2274 right                   # Matching curve, back parallel to the outer ring
+  2274 left                    # Matching curve, back parallel to the outer ring
   2x 2206, 2x 2207
   7391                         ## Buffer stop
 }
 
-## Siding inside the left platter, entered clockwise.
-track StumpfgleisLinks {
+## Siding inside the right platter, entered counterclockwise.
+track StumpfgleisRechts {
   from G.inner
-  2x 2221 right
+  2x 2221 left
   2200, 2x 2207
   7391                         ## Buffer stop
 }
 
-## Siding inside the right platter, entered clockwise from the outer ring.
-track StumpfgleisRechts {
-  from D.a2
-  2232 right
-  2231 right
+## Siding inside the left platter, entered counterclockwise from the outer ring.
+track StumpfgleisLinks {
+  from D.b2
+  2232 left
+  2231 left
   2x 2209
   7391                         ## Buffer stop
 }
 
-note "Linker Teller" at (750, 760)
-note "Rechter Teller" at (1720, 760)
+note "Rechter Teller" at (1850, 760)
+note "Linker Teller" at (880, 760)

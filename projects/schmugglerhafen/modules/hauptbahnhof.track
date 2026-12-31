@@ -1,12 +1,18 @@
-## Station with three tracks, heading east, 1369.8 mm long, track spacing 64.6 mm.
+## Station with three tracks, heading west, 1369.8 mm long, track spacing 64.6 mm.
 ## A ladder at each end connects all three tracks through a double slip.
 module Hauptbahnhof {
 
   ## Outer track, part of the outer oval.
   track Außengleis {
-    W1: 2262                   ## West ladder, outer track
+    E1: 2266                   ## East ladder, outer track
     4x 2200, 2x 2207
-    E1: 2266 through>entry     ## East ladder, outer track
+    W1: 2262 through>entry     ## West ladder, outer track
+  }
+
+  track WeichenstraßeOst {
+    from E1.diverging
+    E2: 2260                   ## Double slip, east end of the middle track
+    E3: 2266 diverging>entry   ## East ladder, inner track
   }
 
   track WeichenstraßeWest {
@@ -15,45 +21,39 @@ module Hauptbahnhof {
     W3: 2262 diverging>entry   ## West ladder, inner track
   }
 
-  track WeichenstraßeOst {
-    from E1.diverging
-    E2: 2260 a1>a2             ## Double slip, east end of the middle track
-    E3: 2266 diverging>entry   ## East ladder, inner track
-  }
-
   ## Middle track for overtaking, reachable from both ovals.
   track Mittelgleis {
-    from W2.a2
+    from E2.b2
     3x 2200, 2290
-    to E2.b2
+    to W2.a2
   }
 
   ## Inner track, part of the inner oval.
   track Innengleis {
-    from W3.entry
+    from E3.entry
     2208, 2206, 2208, 2206
-    to E3.entry
-  }
-
-  ## Siding of the middle track, runs west between the two ovals.
-  track StumpfgleisWest {
-    from W2.a1
-    2202
-    2x 2231 right
-    2207, 2201, 2207
-    7391                       ## Buffer stop
+    to W3.entry
   }
 
   ## Siding of the middle track, runs east between the two ovals.
   track StumpfgleisOst {
     from E2.b1
+    2202
     2x 2231 left
+    2207, 2201, 2207
+    7391                       ## Buffer stop
+  }
+
+  ## Siding of the middle track, runs west between the two ovals.
+  track StumpfgleisWest {
+    from W2.a1
+    2x 2231 right
     3x 2207
     7391                       ## Buffer stop
   }
 
-  port outer_west = W1.entry
   port outer_east = E1.entry
-  port inner_west = W3.through
+  port outer_west = W1.entry
   port inner_east = E3.through
+  port inner_west = W3.through
 }

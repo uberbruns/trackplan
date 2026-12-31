@@ -1,22 +1,22 @@
-## Chocolate factory with a siding on the inside of the oval and a way out to the
-## west.
-## Clockwise trains enter directly, counterclockwise trains have to back in.
+## Chocolate factory with a siding on the inside of the oval and a way out to
+## the east.
+## Counterclockwise trains enter directly, clockwise trains have to back in.
 module Fabrik {
 
   track Hauptgleis {
-    M1: 2266                   ## Access to the factory
+    M1: 2262                   ## Access to the factory
   }
 
   track Ladegleis {
     from M1.diverging
-    M2: 2260 a1>a2             ## Double slip, also reached from the inner line
-    2232 left
+    M2: 2260 b1>b2             ## Double slip, also reached from the inner line
+    2232 right
     2200, 2293, 2200
     7391                       ## Buffer stop
   }
 
   port entry = M1.entry
   port main = M1.through
-  port inner = M2.b1
-  port west = M2.b2
+  port inner = M2.a1
+  port east = M2.a2
 }

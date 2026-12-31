@@ -237,7 +237,7 @@ class DemoTest(unittest.TestCase):
     def test_lying_eight_and_oval_are_separate_circuits(self):
         plan = compute(EXAMPLE.parents[1] / "rollschuhdisco" / "layout.track")
         starts = {p.id: i for i, p in enumerate(plan.content.pieces)}
-        for start, turns in (("Oval/WS", 1), ("Acht/Kreuzung/X", 0)):
+        for start, turns in (("Oval/WS", -1), ("Acht/Kreuzung/X", 0)):
             with self.subTest(start):
                 trip = drive(plan, starts[start])
                 self.assertTrue(trip.closed)
@@ -341,9 +341,9 @@ class AnalysisTest(FileTestCase):
             (("room", demo), "R 360 left"),
             (("feeder", demo), "<- feeder"),
             (("feeder", EXAMPLE), "The track system has no feeder track"),
-            (("drive", demo, "Innenoval", "--backwards"), "W3.through, the turnout is set for another track"),
+            (("drive", demo, "Innenoval", "--backwards"), "E3.through, the turnout is set for another track"),
             (("spare", demo, "--inventory", stock), "Inventory: K Track"),
-            (("gap", demo, "Bahnhof.outer_east", "Außenoval.start"), "mm"),
+            (("gap", demo, "Bahnhof.outer_west", "Außenoval.start"), "mm"),
             (("fill", "213.9", "--layout", demo), "2206, 2202"),
         ):
             with self.subTest(arguments[0]):

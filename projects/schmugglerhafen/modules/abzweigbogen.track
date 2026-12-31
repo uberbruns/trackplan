@@ -1,15 +1,15 @@
-## Quarter circle to the right with a branch on the inside.
+## Quarter circle to the left with a branch on the inside.
 ## The main route fits an R2 quarter circle, the branch follows R1.
 module Abzweigbogen {
   track Hauptgleis {
-    2221 right
-    J1: 2269 entry>outer       ## The harbour line leaves here
-    2231 right
+    2221 left
+    J1: 2268 entry>outer       ## The harbour line leaves here
+    2231 left
   }
 
   track Abzweig {
     from J1.inner
-    2221 right
+    2221 left
   }
 
   port entry = Hauptgleis.start

@@ -18,7 +18,7 @@ group Turnouts {
   2x 2266            # right
   22715              # wide radius, left
   22716              # wide radius, right
-  2269               # curved turnout, right
+  2268               # curved turnout, left
   2x 2260            # double slip
 }
 

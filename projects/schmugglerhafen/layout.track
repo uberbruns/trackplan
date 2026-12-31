@@ -11,28 +11,28 @@ import "modules/hauptbahnhof.track"
 import "modules/abzweigbogen.track"
 
 # The station is centred on the south side of the board.
-place Bahnhof = Hauptbahnhof at (615.1, 146.1)
+place Bahnhof = Hauptbahnhof at (1984.9, 146.1) rotation 180
 
-## Outer oval in R3, counterclockwise from the station.
+## Outer oval in R3, clockwise from the station.
 track Außenoval {
-  from Bahnhof.outer_east
-  3x 2241 left
-  3x 2241 left
+  from Bahnhof.outer_west
+  3x 2241 right
+  3x 2241 right
   2x 2206, 2202, 2x 2206, 2202, 2x 2206
-  P1: 22716 through>entry      ## Access to the waiting siding
+  P1: 22715 through>entry      ## Access to the waiting siding
   2293
-  3x 2241 left
-  3x 2241 left
-  to Bahnhof.outer_west
+  3x 2241 right
+  3x 2241 right
+  to Bahnhof.outer_east
 }
 
-## Inner oval in R2, clockwise from the station to the junction.
+## Inner oval in R2, counterclockwise from the station to the junction.
 track Innenoval {
-  from Bahnhof.inner_west
+  from Bahnhof.inner_east
   2206
-  3x 2231 right
-  3x 2231 right
-  D1: 22715 through>entry      ## West end of the harbour line
+  3x 2231 left
+  3x 2231 left
+  D1: 22716 through>entry      ## East end of the harbour line
   2209, 2x 2200, 2207
 }
 
@@ -41,35 +41,35 @@ place Abzweigung = Abzweigbogen.entry at Innenoval.end
 ## Second part of the inner oval, back to the station.
 track Rückführung {
   from Abzweigung.main
-  3x 2231 right
+  3x 2231 left
   2202
-  to Bahnhof.inner_east
+  to Bahnhof.inner_west
 }
 
 ## Line along the quay, inside the inner oval and connected at both ends.
 track Hafenbahn {
   from Abzweigung.branch
   2208, 2203
-  3x 2221 right
+  3x 2221 left
   2209, 2293, 2x 2200, 2208, 2207
 }
 
-## West curve of the harbour line, from the inner oval down to the quay.
+## East curve of the harbour line, from the inner oval down to the quay.
 track Hafenbogen {
   from D1.diverging
-  3x 2221 left
-  2231 left
-  2x 2232 left
+  3x 2221 right
+  2231 right
+  2x 2232 right
   to Hafenbahn.end
 }
 
-## Siding between the two ovals, entered clockwise from the outer oval.
+## Siding between the two ovals, entered counterclockwise from the outer oval.
 track Wartegleis {
   from P1.diverging
-  2274 left                    # Matching curve, back parallel to the ovals
+  2274 right                   # Matching curve, back parallel to the ovals
   4x 2200
-  2x 2235 right                # Follows the curve of the outer oval
-  2x 2234 right
+  2x 2235 left                 # Follows the curve of the outer oval
+  2x 2234 left
   2x 2200
   7391                         ## Buffer stop
 }
