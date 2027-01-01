@@ -1,0 +1,36 @@
+## Links the middle and the inner circle. Runs from east to west and is the
+## mirror image of the outer crossing.
+## One line: X straight, W1 and V diverging. The train changes circles here.
+## Separate circles: X curved, W1 and V straight. The inner circle turns back
+## on the double slip, the middle circle runs past it on the bypass.
+## W2 stays set to diverging in both cases.
+module InnereKreuzung {
+
+  ## From the middle to the inner circle.
+  track Diagonale {
+    W1: 2262 entry>diverging   ## Crossing or bypass, east end
+    X: 2260 b1>b2              ## Straight for one line, curved for separate circles
+    W2: 2262 diverging>entry   ## Straight on is the siding
+  }
+
+  ## From the inner to the middle circle.
+  track Verbindung {
+    from X.a2
+    2274 right                 # Matching curve for the wide turnout
+    2203
+    V: 22716 diverging>entry   ## Crossing or bypass, west end
+  }
+
+  ## Keeps the middle circle clear of the double slip.
+  track Umfahrung {
+    from W1.through
+    2209, 2204, 2206
+    to V.through
+  }
+
+  port middle_in = W1.entry
+  port middle_out = V.entry
+  port inner_in = X.a1
+  port inner_out = W2.entry
+  port siding = W2.through
+}

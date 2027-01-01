@@ -109,7 +109,7 @@ mise run deploy
 
 ## Layouts in this repository
 
-If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other eleven use K Track and can each be built from the included inventory.
+If you want to read a layout file, Schienenbus is the easiest one to start with. It is a small C Track example, while the other twelve use K Track and can each be built from the included inventory.
 
 | Layout | Idea |
 |---|---|
@@ -121,6 +121,7 @@ If you want to read a layout file, Schienenbus is the easiest one to start with.
 | [Schokoladenfabrik](projects/schokoladenfabrik/layout.track) | Oval with two factories and a reversing line |
 | [Doppelagent](projects/doppelagent/layout.track) | Two ovals with a diagonal reversing line |
 | [Sputnik](projects/sputnik/layout.track) | Three nested circles that form one continuous line |
+| [Sputnik 2](projects/sputnik_2/layout.track) | Variant of Sputnik whose circles also run separately, built from every piece in the inventory |
 | [Rollschuhdisco](projects/rollschuhdisco/layout.track) | Lying figure 8 inside an oval |
 | [Kassette](projects/kassette/layout.track) | Two rings side by side with a third one around both |
 | [Tonband](projects/tonband/layout.track) | Variant of Kassette with a passing loop |

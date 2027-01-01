@@ -1,0 +1,103 @@
+## Three nested circles that run as one line or as three separate circles.
+## One line: a train drives all circles one after the other and returns to its
+## start, in the order outer, middle, inner, middle, outer circle. No turnout
+## has to be thrown on the way, in either direction.
+## Separate circles: one train can run on each circle at the same time.
+## Each crossing is set on its own, so two circles can also run as one line
+## while the third one is separate.
+## Extends Sputnik by a bypass at both crossings.
+## Uses every piece in inventories/k-track.inventory.
+layout "Sputnik 2" {
+  description "K Track: three nested circles as one line or as separate circles, two crossings with bypass, three sidings"
+  system "maerklin-k"
+  board 2600 x 1400
+}
+
+import "modules/aeussere_kreuzung.track"
+import "modules/innere_kreuzung.track"
+
+place Süd = ÄußereKreuzung at (892.1, 225.3)
+
+# --- The circles, counterclockwise ---
+
+## Starts and ends at the south crossing.
+track Außenkreis {
+  from Süd.outer_out
+  2200, 2201, 2200, 2293
+  3x 2241 left
+  2208, 2203, 2208
+  3x 2241 left
+  2200, 2208, 2200, 2202, 2200, 2201, 2200, 2204, 2200, 2208
+  3x 2241 left
+  2208
+  3x 2241 left
+  2x 2207
+  to Süd.outer_in
+}
+
+## East half of the middle circle.
+track MittelkreisOst {
+  from Süd.middle_out
+  2200
+  3x 2231 left
+  2207
+  3x 2231 left
+  2290, 2207                   # Feeder track, short way to every part of the layout
+}
+
+place Nord = InnereKreuzung.middle_in at MittelkreisOst.end
+
+## West half of the middle circle.
+track MittelkreisWest {
+  from Nord.middle_out
+  3x 2231 left
+  2207
+  3x 2231 left
+  2207
+  to Süd.middle_in
+}
+
+## Starts and ends at the north crossing.
+track Innenkreis {
+  from Nord.inner_out
+  2207, 2293
+  3x 2221 left
+  2208
+  2x 2221 left
+  B: 2268 entry>outer          ## Access to the siding along the south side
+  2x 2206, 2208, 3x 2207
+  3x 2231 left
+  2202, 2204
+  3x 2221 left
+  2200, 2202, 2206, 2202
+  to Nord.inner_in
+}
+
+# --- Sidings, only reachable by throwing a turnout ---
+
+## Siding along the south edge of the board, entered clockwise from the outer
+## circle.
+track StumpfgleisAußen {
+  from Süd.siding
+  2206, 2208, 2206, 2208, 2206, 2208, 2x 2206
+  2x 2235 right                # Follows the curve of the outer circle
+  7391                         ## Buffer stop
+}
+
+## Siding inside the inner circle, entered clockwise.
+track StumpfgleisNord {
+  from Nord.siding
+  2232 right, 2234 right       # Together the same angle as one 30° curve
+  2200, 2204, 2x 2200, 2208, 2200
+  7391                         ## Buffer stop
+}
+
+## Siding inside the inner circle, entered counterclockwise.
+track StumpfgleisSüd {
+  from B.inner
+  2232 left, 2234 left         # Together the same angle as one 30° curve
+  2200, 2204, 2x 2200, 2208, 2200
+  7391                         ## Buffer stop
+}
+
+note "Sputnik 2" at (720, 850)
